@@ -1,0 +1,1553 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ASSIST V3.1 — แบบคัดกรองประสบการณ์การดื่มสุรา สูบบุหรี่ และใช้สารเสพติด</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#eef1f5; --surface:#ffffff; --sunken:#f6f8fb; --fg:#162231; --muted:#566273; --line:#d5dce5;
+  --accent:#2c5a96; --accent-soft:#e3ebf6; --accent-ink:#ffffff;
+  --ok:#1d7347; --ok-soft:#e2f2e9; --ok-line:#a8dcc0;
+  --warn:#9a5600; --warn-soft:#fbefdc; --warn-line:#ecc98f;
+  --bad:#b0281f; --bad-soft:#fbe5e3; --bad-line:#efb5b0;
+  --font-body:"IBM Plex Sans Thai","Leelawadee UI","Sukhumvit Set","Noto Sans Thai",Tahoma,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1520; --surface:#172131; --sunken:#121a27; --fg:#e4eaf2; --muted:#9aa7b8; --line:#2a3850;
+  --accent:#7fa8e0; --accent-soft:#1d2d46; --accent-ink:#0f1520;
+  --ok:#6fd39c; --ok-soft:#14301f; --ok-line:#24573a;
+  --warn:#f0b35c; --warn-soft:#33260f; --warn-line:#61471b;
+  --bad:#ff8a80; --bad-soft:#3a1714; --bad-line:#6e2a24;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0f1520; --surface:#172131; --sunken:#121a27; --fg:#e4eaf2; --muted:#9aa7b8; --line:#2a3850;
+  --accent:#7fa8e0; --accent-soft:#1d2d46; --accent-ink:#0f1520;
+  --ok:#6fd39c; --ok-soft:#14301f; --ok-line:#24573a;
+  --warn:#f0b35c; --warn-soft:#33260f; --warn-line:#61471b;
+  --bad:#ff8a80; --bad-soft:#3a1714; --bad-line:#6e2a24;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.6}
+.wrap{max-width:960px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* Header */
+header.bar{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+header.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:10px}
+.brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.brand b{font-size:18px;letter-spacing:.01em}
+.brand span{font-family:var(--font-mono);font-size:12px;color:var(--muted);background:var(--sunken);border:1px solid var(--line);padding:2px 8px;border-radius:999px}
+.hdr-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+nav.tabs{display:flex;gap:4px;background:var(--sunken);border:1px solid var(--line);border-radius:999px;padding:3px}
+nav.tabs button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:14px;padding:6px 14px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+nav.tabs button[aria-selected="true"]{background:var(--surface);color:var(--fg);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.badge-cnt{font-family:var(--font-mono);font-size:11px;padding:1px 6px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+
+/* Main & Panels */
+main{padding-block:20px 56px;display:grid;gap:18px}
+h1{font-size:23px;line-height:1.35;margin:0;text-wrap:balance}
+h2{font-size:17px;line-height:1.4;margin:0}
+h3{font-size:15px;line-height:1.4;margin:0}
+p{margin:0}
+.lead{color:var(--muted);max-width:72ch}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:grid;gap:16px;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+label.f{display:grid;gap:4px;font-size:13px;color:var(--muted);font-weight:500}
+input[type="text"],input[type="date"],input[type="search"],select{
+  font:inherit;font-size:15px;color:var(--fg);background:var(--sunken);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%;min-height:42px
+}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hint{font-size:13px;color:var(--muted)}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer}
+.check input{width:18px;height:18px;margin-top:3px;flex-shrink:0;accent-color:var(--accent)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row-between{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+
+/* Buttons */
+.btn{font:inherit;font-size:14px;font-weight:600;border-radius:8px;padding:10px 16px;min-height:42px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--fg);display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background-color .12s,border-color .12s,transform .05s}
+.btn:hover{background:var(--sunken)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.06);background:var(--accent)}
+.btn.soft{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+.btn.danger{background:var(--bad-soft);border-color:var(--bad-line);color:var(--bad)}
+.btn.small{font-size:13px;padding:6px 12px;min-height:34px;font-weight:500}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+/* Stepper */
+.stepper{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 6px;scrollbar-width:thin}
+.step-chip{border:1px solid var(--line);background:var(--surface);color:var(--muted);font:inherit;font-size:13px;font-weight:500;padding:6px 11px;border-radius:999px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.step-chip.active{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.step-chip.done{background:var(--ok-soft);border-color:var(--ok-line);color:var(--ok)}
+.step-chip.skipped{background:var(--sunken);color:var(--muted);opacity:.5;text-decoration:line-through;cursor:not-allowed}
+.step-chip:disabled{cursor:not-allowed}
+
+/* Callouts & Instructions */
+.callout{border-radius:var(--r);padding:14px 16px;border:1px solid var(--line);background:var(--sunken);display:grid;gap:8px;font-size:14px}
+.callout.info{background:var(--accent-soft);border-color:transparent}
+.callout.warn{background:var(--warn-soft);border-color:var(--warn-line)}
+.callout.bad{background:var(--bad-soft);border-color:var(--bad-line)}
+.callout.ok{background:var(--ok-soft);border-color:var(--ok-line)}
+.callout ul{margin:0;padding-left:20px;display:grid;gap:6px}
+.err{color:var(--bad);font-size:13px;font-weight:500}
+
+/* Question Rows & Segmented Buttons */
+.q-header{display:grid;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.q-stem{font-size:18px;font-weight:600;line-height:1.45}
+.q-list{display:grid;gap:10px}
+.q-item{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--sunken);display:grid;gap:10px}
+.q-item.unanswered{border-color:var(--bad);background:var(--bad-soft)}
+.q-sub{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sub-code{font-family:var(--font-mono);font-weight:600;font-size:13px;background:var(--accent-soft);color:var(--accent);padding:2px 8px;border-radius:6px;min-width:28px;text-align:center}
+.sub-name{font-weight:600;font-size:15px}
+.sub-ex{font-size:13px;color:var(--muted)}
+.other-wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:2px}
+.other-wrap input{max-width:340px;background:var(--surface)}
+
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt-btn{
+  border:1px solid var(--line);background:var(--surface);color:var(--fg);
+  font:inherit;font-size:14px;font-weight:500;padding:8px 13px;min-height:42px;border-radius:8px;
+  cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .1s
+}
+.opt-btn:hover{border-color:var(--accent)}
+.opt-btn .pts{font-family:var(--font-mono);font-size:12px;color:var(--muted);background:var(--sunken);padding:1px 6px;border-radius:5px}
+.opt-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.opt-btn[aria-pressed="true"] .pts{background:rgba(255,255,255,.22);color:var(--accent-ink)}
+.opt-btn.yes[aria-pressed="true"]{background:var(--warn);border-color:var(--warn);color:#fff}
+.opt-btn.no[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:#fff}
+
+/* Result KPIs & Table */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:12px}
+.kpi{border:1px solid var(--line);background:var(--sunken);border-radius:10px;padding:14px;display:grid;gap:4px;align-content:start}
+.kpi.pass{background:var(--ok-soft);border-color:var(--ok-line)}
+.kpi.fail{background:var(--bad-soft);border-color:var(--bad-line)}
+.kpi-lbl{font-size:12px;color:var(--muted);font-weight:500}
+.kpi-val{font-family:var(--font-mono);font-size:22px;font-weight:600;line-height:1.25}
+.kpi-sub{font-size:13px;color:var(--muted)}
+
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{background:var(--sunken);color:var(--muted);font-weight:600;font-size:12px;white-space:nowrap}
+td.num,th.num{font-family:var(--font-mono);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+tr.muted-row{opacity:.55}
+
+.pill{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;display:inline-block;white-space:nowrap}
+.pill.low{background:var(--ok-soft);color:var(--ok)}
+.pill.moderate{background:var(--warn-soft);color:var(--warn)}
+.pill.high{background:var(--bad-soft);color:var(--bad)}
+.pill.neutral{background:var(--sunken);color:var(--muted);border:1px solid var(--line)}
+
+.bar-wrap{display:flex;align-items:center;gap:8px;min-width:110px}
+.bar-track{flex:1;height:8px;background:var(--sunken);border:1px solid var(--line);border-radius:999px;overflow:hidden;min-width:54px}
+.bar-fill{height:100%;border-radius:999px}
+.bar-fill.low{background:var(--ok)}
+.bar-fill.moderate{background:var(--warn)}
+.bar-fill.high{background:var(--bad)}
+
+.empty{padding:28px;text-align:center;color:var(--muted);font-size:14px}
+code{font-family:var(--font-mono);font-size:12.5px;background:var(--sunken);padding:1px 5px;border-radius:4px}
+
+/* Modal: Patient Response Cards */
+.modal-backdrop{position:fixed;inset:0;z-index:100;background:rgba(15,23,35,.68);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal-card{background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:14px;width:min(860px,100%);max-height:90vh;display:grid;grid-template-rows:auto auto 1fr auto;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.modal-head{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.modal-tabs{display:flex;gap:8px;padding:12px 20px;background:var(--sunken);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.modal-body{padding:20px;overflow-y:auto;display:grid;gap:14px}
+.modal-foot{padding:12px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end}
+.card-item{border:1px solid var(--line);border-radius:10px;padding:13px 16px;background:var(--sunken);font-size:17px;line-height:1.55}
+.card-item b{color:var(--accent)}
+
+/* Toast */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:120;background:var(--fg);color:var(--surface);padding:10px 18px;border-radius:999px;font-size:14px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+
+/* Print Header & Rules */
+.print-only{display:none}
+@media print{
+  body{background:#fff;color:#000;font-size:12pt}
+  header.bar,.stepper,.no-print,.modal-backdrop,.toast{display:none!important}
+  .print-only{display:block!important}
+  main{padding-block:0}
+  .panel{border:0;padding:0;box-shadow:none}
+  .kpi,.callout,.tbl{break-inside:avoid}
+  th,td{padding:6px 8px;font-size:11pt}
+  tr.muted-row{opacity:1}
+}
+@media (max-width:600px){
+  .opt-btn{flex:1 1 calc(50% - 8px);justify-content:center}
+  header.bar .wrap{padding-block:8px}
+}
+</style>
+</head>
+<body>
+
+<header class="bar no-print">
+  <div class="wrap">
+    <div class="brand">
+      <b>ASSIST V3.1</b>
+      <span>WHO · ฉบับภาษาไทย</span>
+    </div>
+    <div class="hdr-right">
+      <nav class="tabs" role="tablist" aria-label="เมนูหลัก">
+        <button role="tab" id="tab-assess" type="button" aria-selected="true">ประเมินใหม่</button>
+        <button role="tab" id="tab-records" type="button" aria-selected="false">ข้อมูลที่เก็บ <span id="records-count" class="badge-cnt">0</span></button>
+      </nav>
+      <button type="button" class="btn soft small" id="btn-open-cards">บัตรคำตอบผู้รับบริการ</button>
+      <button type="button" class="btn small" id="btn-theme" title="สลับโหมดสี" aria-label="สลับโหมดสีสว่าง/มืด">โหมดสี</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- VIEW 1: ASSESSMENT WIZARD -->
+  <section id="view-assess" style="display:grid;gap:16px">
+    <div class="no-print" style="display:grid;gap:4px">
+      <h1>แบบคัดกรองประสบการณ์การดื่มสุรา สูบบุหรี่ และใช้สารเสพติด (ASSIST V3.1)</h1>
+      <p class="lead">เครื่องมือคัดกรองมาตรฐานขององค์การอนามัยโลก ฉบับแปลภาษาไทย (แผนงาน ผรส., พ.ศ. 2554) พร้อมระบบข้ามข้ออัตโนมัติ คำนวณคะแนนรายสาร และประเมินเกณฑ์คัดกรอง PRLT</p>
+    </div>
+
+    <div id="stepper" class="stepper no-print" aria-label="ขั้นตอนการประเมิน"></div>
+
+    <div id="step-container" class="panel"></div>
+  </section>
+
+  <!-- VIEW 2: SAVED RECORDS -->
+  <section id="view-records" hidden style="display:grid;gap:16px">
+    <div class="row-between">
+      <div style="display:grid;gap:4px">
+        <h1>ข้อมูลที่บันทึกไว้</h1>
+        <p class="lead">บันทึกในเบราว์เซอร์ของเครื่องนี้เท่านั้น (<code>localStorage</code>) พร้อมส่งออกเป็นไฟล์ CSV (UTF-8 BOM) สำหรับเปิดใน Excel หรือวิเคราะห์ต่อ</p>
+      </div>
+      <div class="row">
+        <button type="button" class="btn small" id="btn-export-all-csv">ส่งออก CSV ทั้งหมด</button>
+        <button type="button" class="btn small" id="btn-export-json">สำรอง JSON</button>
+        <button type="button" class="btn danger small" id="btn-clear-all">ล้างข้อมูลทั้งหมด</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="row-between">
+        <input type="search" id="search-records" placeholder="ค้นหารหัสผู้รับบริการ, ผู้สัมภาษณ์, หน่วยบริการ, วันที่…" style="max-width:420px">
+        <span id="records-summary-lbl" class="hint"></span>
+      </div>
+      <div class="tbl">
+        <table>
+          <thead>
+            <tr>
+              <th>รหัสผู้รับบริการ</th>
+              <th>วันที่สัมภาษณ์</th>
+              <th class="num">เคยใช้ (สาร)</th>
+              <th class="num">สูงสุด (ไม่รวมยาสูบ)</th>
+              <th>เกณฑ์ PRLT (&lt; 4)</th>
+              <th>ความเสี่ยงสูงสุด</th>
+              <th>ฉีดยา (Q8)</th>
+              <th>จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="records-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- MODAL: PATIENT RESPONSE CARDS (APPENDIX B) -->
+<div id="cards-modal" class="modal-backdrop no-print" hidden role="dialog" aria-modal="true" aria-labelledby="cards-modal-title">
+  <div class="modal-card" id="cards-dialog">
+    <div class="modal-head">
+      <div>
+        <h2 id="cards-modal-title">บัตรคำตอบของผู้รับบริการ แบบคัดกรอง ASSIST V3.1</h2>
+        <div class="hint">ภาคผนวก B — แสดงหน้านี้ให้ผู้รับบริการดูประกอบการสัมภาษณ์</div>
+      </div>
+      <button type="button" class="btn small" id="btn-close-cards" aria-label="ปิดบัตรคำตอบ">ปิด (Esc)</button>
+    </div>
+    <div class="modal-tabs" role="tablist">
+      <button type="button" class="btn small" id="ctab-sub" aria-selected="true">1. รายการสารเสพติด (a–j)</button>
+      <button type="button" class="btn small" id="ctab-3m" aria-selected="false">2. ความถี่ในช่วง 3 เดือน (ข้อ 2–5)</button>
+      <button type="button" class="btn small" id="ctab-life" aria-selected="false">3. ช่วงชีวิต (ข้อ 6–8)</button>
+    </div>
+    <div class="modal-body" id="cards-body"></div>
+    <div class="modal-foot">
+      <button type="button" class="btn primary small" id="btn-close-cards-foot">กลับไปหน้าสัมภาษณ์</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast no-print" hidden role="status" aria-live="polite"></div>
+
+<script>
+// === CORE LOGIC START ===
+const SUBSTANCES = [
+  { id: 'a', name: 'ผลิตภัณฑ์ยาสูบ', examples: 'บุหรี่ ยาเส้นแบบเคี้ยว ซิการ์ ฯลฯ', skipQ5: true, cutoffs: [3, 26] },
+  { id: 'b', name: 'เครื่องดื่มแอลกอฮอล์', examples: 'สุรา เบียร์ ไวน์', skipQ5: false, cutoffs: [10, 26] },
+  { id: 'c', name: 'กัญชา', examples: 'กัญชาแห้ง ยางกัญชา น้ำกัญชา ฯลฯ', skipQ5: false, cutoffs: [3, 26] },
+  { id: 'd', name: 'โคเคน', examples: 'โค้ก แคร็ก ฯลฯ', skipQ5: false, cutoffs: [3, 26] },
+  { id: 'e', name: 'ยากระตุ้นประสาทกลุ่มแอมเฟตามีน', examples: 'ยาบ้า ยาอี ไอซ์ สปีด ยาลดความอ้วน ฯลฯ', skipQ5: false, cutoffs: [3, 26] },
+  { id: 'f', name: 'สารระเหย', examples: 'กาว ทินเนอร์ เบนซิน ไนตรัส ฯลฯ', skipQ5: false, cutoffs: [3, 26] },
+  { id: 'g', name: 'ยากล่อมประสาทหรือยานอนหลับ', examples: 'วาเลี่ยม โรฮิปนอล ดอมิกุม มาโน โซแลม ฯลฯ', skipQ5: false, cutoffs: [3, 26] },
+  { id: 'h', name: 'ยาหลอนประสาท', examples: 'แอลเอสดี แอซิด เห็ดเมา พีซีพี ยาเค ฯลฯ', skipQ5: false, cutoffs: [3, 26] },
+  { id: 'i', name: 'สารกลุ่มฝิ่น', examples: 'ฝิ่น เฮโรอีน มอร์ฟีน เมทาโดน บูพรีนอฟิน โคเดอีน ฯลฯ', skipQ5: false, cutoffs: [3, 26] },
+  { id: 'j', name: 'สารเสพติดอื่น ๆ', examples: 'ระบุชื่อสาร เช่น กระท่อม ฯลฯ', isOther: true, skipQ5: false, cutoffs: [3, 26] }
+];
+
+const Q2_OPTS = [
+  { v: 0, l: 'ไม่เคย' },
+  { v: 2, l: '1-2 ครั้ง' },
+  { v: 3, l: 'ทุกเดือน' },
+  { v: 4, l: 'ทุกสัปดาห์' },
+  { v: 6, l: 'เกือบทุกวัน' }
+];
+
+// Official WHO ASSIST V3.1 Q3 weights across all substances a-j
+const Q3_OPTS = [
+  { v: 0, l: 'ไม่เคย' },
+  { v: 3, l: '1-2 ครั้ง' },
+  { v: 4, l: 'ทุกเดือน' },
+  { v: 5, l: 'ทุกสัปดาห์' },
+  { v: 6, l: 'เกือบทุกวัน' }
+];
+
+const Q4_OPTS = [
+  { v: 0, l: 'ไม่เคย' },
+  { v: 4, l: '1-2 ครั้ง' },
+  { v: 5, l: 'ทุกเดือน' },
+  { v: 6, l: 'ทุกสัปดาห์' },
+  { v: 7, l: 'เกือบทุกวัน' }
+];
+
+const Q5_OPTS = [
+  { v: 0, l: 'ไม่เคย' },
+  { v: 5, l: '1-2 ครั้ง' },
+  { v: 6, l: 'ทุกเดือน' },
+  { v: 7, l: 'ทุกสัปดาห์' },
+  { v: 8, l: 'เกือบทุกวัน' }
+];
+
+const Q67_OPTS = [
+  { v: 0, l: 'ไม่เคย' },
+  { v: 6, l: 'เคย, ภายใน 3 เดือนนี้' },
+  { v: 3, l: 'เคย, ก่อน 3 เดือนนี้' }
+];
+
+const Q8_OPTS = [
+  { v: 'never', l: 'ไม่เคย' },
+  { v: 'recent_3m', l: 'เคย, ภายใน 3 เดือนนี้' },
+  { v: 'prior_3m', l: 'เคย, ก่อน 3 เดือนนี้' }
+];
+
+const Q8_PATTERNS = [
+  {
+    v: 'lte4',
+    l: 'โดยเฉลี่ย 4 วันหรือน้อยกว่านั้นต่อเดือน ภายใน 3 เดือนที่ผ่านมา',
+    rec: 'ให้การบำบัดแบบสั้น และให้บัตร “ความเสี่ยงที่เกิดจากการใช้สารเสพติดแบบฉีด”'
+  },
+  {
+    v: 'gt4',
+    l: 'โดยเฉลี่ยมากกว่า 4 วันต่อเดือน ภายใน 3 เดือนที่ผ่านมา',
+    rec: 'ประเมินเพิ่มเติมและให้การบำบัดรักษาแบบเข้มข้นมากขึ้น'
+  }
+];
+
+function createEmptyMap(defaultVal) {
+  const m = {};
+  for (let i = 0; i < SUBSTANCES.length; i++) {
+    m[SUBSTANCES[i].id] = defaultVal;
+  }
+  return m;
+}
+
+function createEmptyState(todayIso) {
+  return {
+    meta: {
+      participant_id: '',
+      interview_date: todayIso || '',
+      interviewer: '',
+      facility: '',
+      prlt_mode: true
+    },
+    q1: createEmptyMap(null),
+    q2: createEmptyMap(null),
+    q3: createEmptyMap(null),
+    q4: createEmptyMap(null),
+    q5: createEmptyMap(null),
+    q6: createEmptyMap(null),
+    q7: createEmptyMap(null),
+    q8: null,
+    q8_pattern: null,
+    other_name: ''
+  };
+}
+
+function getEligibleSubstances(state) {
+  const ever = [];
+  const recent = [];
+  const recentNonTobacco = [];
+  for (let i = 0; i < SUBSTANCES.length; i++) {
+    const sub = SUBSTANCES[i];
+    if (state.q1[sub.id] === 1) {
+      ever.push(sub.id);
+      if (Number(state.q2[sub.id]) > 0) {
+        recent.push(sub.id);
+        if (!sub.skipQ5) {
+          recentNonTobacco.push(sub.id);
+        }
+      }
+    }
+  }
+  return { ever, recent, recentNonTobacco };
+}
+
+function getActiveSteps(state) {
+  const all = ['info', 'q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8', 'result'];
+  const allQ1Answered = SUBSTANCES.every(s => state.q1[s.id] === 0 || state.q1[s.id] === 1);
+  const { ever, recent, recentNonTobacco } = getEligibleSubstances(state);
+
+  if (allQ1Answered && ever.length === 0) {
+    return ['info', 'q1', 'result'];
+  }
+  if (ever.length === 0) {
+    return all;
+  }
+  const allQ2Answered = ever.every(id => state.q2[id] !== null && state.q2[id] !== undefined);
+  if (allQ2Answered && recent.length === 0) {
+    return ['info', 'q1', 'q2', 'q6', 'q7', 'q8', 'result'];
+  }
+  if (recent.length > 0 && recentNonTobacco.length === 0) {
+    return ['info', 'q1', 'q2', 'q3', 'q4', 'q6', 'q7', 'q8', 'result'];
+  }
+  return all;
+}
+
+function getRiskInfo(substanceId, score) {
+  const sub = SUBSTANCES.find(s => s.id === substanceId);
+  const [lowMax, modMax] = sub ? sub.cutoffs : [3, 26];
+  if (score <= lowMax) {
+    return { level: 'low', labelTh: 'ความเสี่ยงต่ำ', interventionTh: 'ไม่ต้องให้การบำบัด' };
+  }
+  if (score <= modMax) {
+    return { level: 'moderate', labelTh: 'ความเสี่ยงปานกลาง', interventionTh: 'ให้การบำบัดแบบสั้น' };
+  }
+  return { level: 'high', labelTh: 'ความเสี่ยงสูง', interventionTh: 'ให้การบำบัดที่เข้มข้นมากขึ้น' };
+}
+
+function getSubstanceDisplayName(sub, otherName) {
+  if (sub.isOther && otherName && String(otherName).trim()) {
+    return sub.name + ' (' + String(otherName).trim() + ')';
+  }
+  return sub.name;
+}
+
+function computeScores(state) {
+  const perSubstance = {};
+  let everCount = 0;
+  let recentCount = 0;
+  let maxScoreAll = 0;
+  let maxScoreExclTobacco = 0;
+  const riskOrder = { low: 0, moderate: 1, high: 2 };
+  let highestRisk = 'low';
+
+  for (let i = 0; i < SUBSTANCES.length; i++) {
+    const sub = SUBSTANCES[i];
+    const id = sub.id;
+    const usedEver = state.q1[id] === 1;
+    let eff;
+    let score = 0;
+    let usedRecent = false;
+
+    if (!usedEver) {
+      eff = { q1: state.q1[id] === 0 ? 0 : null, q2: 0, q3: 0, q4: 0, q5: sub.skipQ5 ? null : 0, q6: 0, q7: 0 };
+    } else {
+      everCount++;
+      const e2 = Number(state.q2[id]) || 0;
+      usedRecent = e2 > 0;
+      if (usedRecent) recentCount++;
+      const e3 = usedRecent ? (Number(state.q3[id]) || 0) : 0;
+      const e4 = usedRecent ? (Number(state.q4[id]) || 0) : 0;
+      const e5 = sub.skipQ5 ? null : (usedRecent ? (Number(state.q5[id]) || 0) : 0);
+      const e6 = Number(state.q6[id]) || 0;
+      const e7 = Number(state.q7[id]) || 0;
+      score = e2 + e3 + e4 + (e5 || 0) + e6 + e7;
+      eff = { q1: 1, q2: e2, q3: e3, q4: e4, q5: e5, q6: e6, q7: e7 };
+    }
+
+    const risk = getRiskInfo(id, score);
+    if (riskOrder[risk.level] > riskOrder[highestRisk]) {
+      highestRisk = risk.level;
+    }
+    if (score > maxScoreAll) maxScoreAll = score;
+    if (id !== 'a' && score > maxScoreExclTobacco) maxScoreExclTobacco = score;
+
+    perSubstance[id] = {
+      id,
+      name: getSubstanceDisplayName(sub, state.other_name),
+      baseName: sub.name,
+      examples: sub.examples,
+      skipQ5: sub.skipQ5,
+      usedEver,
+      usedRecent,
+      eff,
+      score,
+      maxPossible: sub.skipQ5 ? 31 : 39,
+      risk
+    };
+  }
+
+  const maxSubstancesAll = maxScoreAll > 0
+    ? SUBSTANCES.filter(s => perSubstance[s.id].score === maxScoreAll).map(s => perSubstance[s.id].name)
+    : [];
+  const maxSubstancesExclTobacco = maxScoreExclTobacco > 0
+    ? SUBSTANCES.filter(s => s.id !== 'a' && perSubstance[s.id].score === maxScoreExclTobacco).map(s => perSubstance[s.id].name)
+    : [];
+
+  let injStatus = state.q8 || 'never';
+  if (everCount === 0) injStatus = 'never';
+  let injPattern = '';
+  let injRec = 'ไม่มีประวัติการใช้สารเสพติดโดยการฉีด';
+  if (injStatus === 'recent_3m') {
+    injPattern = state.q8_pattern || '';
+    const pObj = Q8_PATTERNS.find(p => p.v === injPattern);
+    injRec = pObj ? pObj.rec : 'กรุณาระบุรูปแบบความถี่การฉีดใน 3 เดือนที่ผ่านมา';
+  } else if (injStatus === 'prior_3m') {
+    injRec = 'เคยใช้สารเสพติดโดยการฉีดก่อนหน้า 3 เดือนที่ผ่านมา — แนะนำติดตามประเมินความเสี่ยงซ้ำ';
+  }
+
+  return {
+    perSubstance,
+    everCount,
+    recentCount,
+    maxScoreAll,
+    maxSubstancesAll,
+    maxScoreExclTobacco,
+    maxSubstancesExclTobacco,
+    prltScreenPass: maxScoreExclTobacco < 4,
+    highestRisk,
+    injection: {
+      status: injStatus,
+      pattern: injPattern,
+      recommendation: injRec
+    }
+  };
+}
+
+function escapeCsvCell(v) {
+  const s = v === null || v === undefined ? '' : String(v);
+  return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+
+function getCsvColumns() {
+  const cols = [
+    'record_id', 'saved_at', 'participant_id', 'interviewer', 'facility', 'interview_date',
+    'other_substance_name', 'ever_count', 'recent_count', 'max_score_all',
+    'max_score_excl_tobacco', 'max_substance_excl_tobacco', 'prlt_screen_pass',
+    'highest_risk', 'q8_injection', 'q8_pattern'
+  ];
+  for (let i = 0; i < SUBSTANCES.length; i++) {
+    const s = SUBSTANCES[i];
+    cols.push('q1_' + s.id, 'q2_' + s.id, 'q3_' + s.id, 'q4_' + s.id);
+    if (!s.skipQ5) cols.push('q5_' + s.id);
+    cols.push('q6_' + s.id, 'q7_' + s.id, 'score_' + s.id, 'risk_' + s.id);
+  }
+  return cols;
+}
+
+function recordToCsvRow(record) {
+  const state = record.state;
+  const computed = record.computed || computeScores(state);
+  const meta = state.meta || {};
+  const row = {
+    record_id: record.id || '',
+    saved_at: record.saved_at || '',
+    participant_id: meta.participant_id || '',
+    interviewer: meta.interviewer || '',
+    facility: meta.facility || '',
+    interview_date: meta.interview_date || '',
+    other_substance_name: state.other_name || '',
+    ever_count: computed.everCount,
+    recent_count: computed.recentCount,
+    max_score_all: computed.maxScoreAll,
+    max_score_excl_tobacco: computed.maxScoreExclTobacco,
+    max_substance_excl_tobacco: computed.maxSubstancesExclTobacco.join('; '),
+    prlt_screen_pass: computed.prltScreenPass ? 'PASS' : 'EXCLUDE',
+    highest_risk: computed.highestRisk,
+    q8_injection: computed.injection.status,
+    q8_pattern: computed.injection.pattern
+  };
+  for (let i = 0; i < SUBSTANCES.length; i++) {
+    const s = SUBSTANCES[i];
+    const ps = computed.perSubstance[s.id];
+    row['q1_' + s.id] = ps.eff.q1 === null ? '' : ps.eff.q1;
+    row['q2_' + s.id] = ps.eff.q2;
+    row['q3_' + s.id] = ps.eff.q3;
+    row['q4_' + s.id] = ps.eff.q4;
+    if (!s.skipQ5) row['q5_' + s.id] = ps.eff.q5;
+    row['q6_' + s.id] = ps.eff.q6;
+    row['q7_' + s.id] = ps.eff.q7;
+    row['score_' + s.id] = ps.score;
+    row['risk_' + s.id] = ps.risk.level;
+  }
+  return row;
+}
+
+function exportRecordsToCsv(records) {
+  const cols = getCsvColumns();
+  const lines = [cols.join(',')];
+  for (let i = 0; i < records.length; i++) {
+    const row = recordToCsvRow(records[i]);
+    lines.push(cols.map(c => escapeCsvCell(row[c])).join(','));
+  }
+  return '\uFEFF' + lines.join('\r\n');
+}
+// === CORE LOGIC END ===
+
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'assist_v31_records_v1';
+  const THEME_KEY = 'assist_v31_theme';
+  const $ = id => document.getElementById(id);
+
+  function todayISO() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function escHtml(s) {
+    return String(s === null || s === undefined ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  const STEP_META = [
+    { id: 'info', label: 'ข้อมูล' },
+    { id: 'q1', label: 'Q1' },
+    { id: 'q2', label: 'Q2' },
+    { id: 'q3', label: 'Q3' },
+    { id: 'q4', label: 'Q4' },
+    { id: 'q5', label: 'Q5' },
+    { id: 'q6', label: 'Q6' },
+    { id: 'q7', label: 'Q7' },
+    { id: 'q8', label: 'Q8' },
+    { id: 'result', label: 'สรุปผล' }
+  ];
+
+  // App state
+  let state = createEmptyState(todayISO());
+  let currentStep = 'info';
+  let visitedSteps = new Set(['info']);
+  let currentRecordId = null;
+  let stepError = '';
+  let showOnlyEverInResult = false;
+  let toastTimer = null;
+
+  // Theme handling
+  function applyTheme(theme) {
+    if (theme === 'dark' || theme === 'light') {
+      document.documentElement.setAttribute('data-theme', theme);
+      try { localStorage.setItem(THEME_KEY, theme); } catch {}
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+    }
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark' ||
+      (!document.documentElement.getAttribute('data-theme') && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    $('btn-theme').textContent = isDark ? 'โหมดสว่าง' : 'โหมดมืด';
+  }
+  try {
+    const savedTheme = localStorage.getItem(THEME_KEY);
+    if (savedTheme === 'dark' || savedTheme === 'light') applyTheme(savedTheme);
+    else applyTheme(null);
+  } catch { applyTheme(null); }
+
+  $('btn-theme').onclick = () => {
+    const cur = document.documentElement.getAttribute('data-theme');
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const currentlyDark = cur === 'dark' || (!cur && prefersDark);
+    applyTheme(currentlyDark ? 'light' : 'dark');
+  };
+
+  function showToast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.hidden = false;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.hidden = true; }, 2600);
+  }
+
+  // Storage helpers
+  function loadRecords() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      const arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveRecords(list) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      updateRecordsBadge(list.length);
+      return true;
+    } catch {
+      showToast('ไม่สามารถบันทึกลง localStorage ได้');
+      return false;
+    }
+  }
+
+  function updateRecordsBadge(cnt) {
+    const count = typeof cnt === 'number' ? cnt : loadRecords().length;
+    $('records-count').textContent = String(count);
+  }
+
+  function saveCurrentRecord() {
+    const list = loadRecords();
+    const computed = computeScores(state);
+    const now = new Date().toISOString();
+    if (!currentRecordId) {
+      currentRecordId = 'ASSIST_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6).toUpperCase();
+    }
+    const cloneState = JSON.parse(JSON.stringify(state));
+    const rec = {
+      id: currentRecordId,
+      saved_at: now,
+      state: cloneState,
+      computed
+    };
+    const idx = list.findIndex(r => r.id === currentRecordId);
+    if (idx >= 0) list[idx] = rec;
+    else list.unshift(rec);
+    saveRecords(list);
+    return rec;
+  }
+
+  function downloadFile(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 100);
+  }
+
+  // Tabs
+  function showTab(tab) {
+    const isAssess = tab === 'assess';
+    $('view-assess').hidden = !isAssess;
+    $('view-records').hidden = isAssess;
+    $('tab-assess').setAttribute('aria-selected', isAssess ? 'true' : 'false');
+    $('tab-records').setAttribute('aria-selected', isAssess ? 'false' : 'true');
+    if (!isAssess) renderRecordsView();
+  }
+  $('tab-assess').onclick = () => showTab('assess');
+  $('tab-records').onclick = () => showTab('records');
+
+  // Patient Response Cards Modal
+  let activeCardTab = 'sub';
+  function renderCardTab(tab) {
+    activeCardTab = tab;
+    $('ctab-sub').className = tab === 'sub' ? 'btn primary small' : 'btn small';
+    $('ctab-3m').className = tab === '3m' ? 'btn primary small' : 'btn small';
+    $('ctab-life').className = tab === 'life' ? 'btn primary small' : 'btn small';
+    $('ctab-sub').setAttribute('aria-selected', tab === 'sub' ? 'true' : 'false');
+    $('ctab-3m').setAttribute('aria-selected', tab === '3m' ? 'true' : 'false');
+    $('ctab-life').setAttribute('aria-selected', tab === 'life' ? 'true' : 'false');
+
+    const body = $('cards-body');
+    if (tab === 'sub') {
+      body.innerHTML = `
+        <h3>บัตรคำตอบเกี่ยวกับสารเสพติด (a–j)</h3>
+        <div style="display:grid;gap:8px">
+          ${SUBSTANCES.map(s => `
+            <div class="card-item">
+              <b>${s.id}. ${escHtml(s.name)}</b> <span style="color:var(--muted)">(${escHtml(s.examples)})</span>
+            </div>
+          `).join('')}
+        </div>`;
+    } else if (tab === '3m') {
+      body.innerHTML = `
+        <h3>บัตรคำตอบในช่วง 3 เดือน (คำถามข้อที่ 2 ถึง 5)</h3>
+        <div style="display:grid;gap:10px">
+          <div class="card-item"><b>ไม่เคย</b> : ไม่ได้ใช้เลยในช่วง 3 เดือนที่ผ่านมา</div>
+          <div class="card-item"><b>ครั้งสองครั้ง</b> : ใช้ 1-2 ครั้งในช่วง 3 เดือนที่ผ่านมา</div>
+          <div class="card-item"><b>ทุกเดือน</b> : ใช้เฉลี่ย 1-3 ครั้งต่อเดือน ในช่วง 3 เดือนที่ผ่านมา</div>
+          <div class="card-item"><b>ทุกสัปดาห์</b> : ใช้ 1-4 ครั้งต่อสัปดาห์ ในช่วง 3 เดือนที่ผ่านมา</div>
+          <div class="card-item"><b>ทุกวันหรือเกือบทุกวัน</b> : ใช้ 5-7 วันต่อสัปดาห์ ในช่วง 3 เดือนที่ผ่านมา</div>
+        </div>`;
+    } else {
+      body.innerHTML = `
+        <h3>บัตรคำตอบในช่วงชีวิต (คำถามข้อที่ 6 ถึง 8)</h3>
+        <div style="display:grid;gap:10px">
+          <div class="card-item"><b>ไม่เคยเกิดขึ้นเลยในชีวิต</b></div>
+          <div class="card-item"><b>เคย และเกิดขึ้นภายใน 3 เดือนที่ผ่านมา</b></div>
+          <div class="card-item"><b>เคย แต่เกิดขึ้นก่อนหน้า 3 เดือนนี้</b></div>
+        </div>`;
+    }
+  }
+
+  function openCardsModal(defaultTab) {
+    if (defaultTab) activeCardTab = defaultTab;
+    renderCardTab(activeCardTab);
+    $('cards-modal').hidden = false;
+    $('btn-close-cards').focus();
+  }
+  function closeCardsModal() {
+    $('cards-modal').hidden = true;
+  }
+  $('btn-open-cards').onclick = () => {
+    const tab = ['q2', 'q3', 'q4', 'q5'].includes(currentStep) ? '3m' : (['q6', 'q7', 'q8'].includes(currentStep) ? 'life' : 'sub');
+    openCardsModal(tab);
+  };
+  $('btn-close-cards').onclick = closeCardsModal;
+  $('btn-close-cards-foot').onclick = closeCardsModal;
+  $('cards-modal').onclick = e => { if (e.target === $('cards-modal')) closeCardsModal(); };
+  $('ctab-sub').onclick = () => renderCardTab('sub');
+  $('ctab-3m').onclick = () => renderCardTab('3m');
+  $('ctab-life').onclick = () => renderCardTab('life');
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !$('cards-modal').hidden) closeCardsModal();
+  });
+
+  // Navigation & Validation
+  function getStepIndex(stepId, activeList) {
+    return activeList.indexOf(stepId);
+  }
+
+  function goToStep(stepId) {
+    const active = getActiveSteps(state);
+    if (!active.includes(stepId)) return;
+    currentStep = stepId;
+    visitedSteps.add(stepId);
+    stepError = '';
+    if (stepId === 'result') {
+      saveCurrentRecord();
+    }
+    renderWizard();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function nextStep() {
+    const active = getActiveSteps(state);
+    if (!validateStep(currentStep)) {
+      renderWizard();
+      const errEl = document.querySelector('.q-item.unanswered') || $('step-err');
+      if (errEl && errEl.scrollIntoView) errEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    const idx = getStepIndex(currentStep, active);
+    if (idx >= 0 && idx + 1 < active.length) {
+      goToStep(active[idx + 1]);
+    }
+  }
+
+  function prevStep() {
+    const active = getActiveSteps(state);
+    const idx = getStepIndex(currentStep, active);
+    if (idx > 0) {
+      goToStep(active[idx - 1]);
+    }
+  }
+
+  function getDisplayedSubstancesForStep(stepId) {
+    const { ever, recent, recentNonTobacco } = getEligibleSubstances(state);
+    if (stepId === 'q1') return SUBSTANCES;
+    if (stepId === 'q2' || stepId === 'q6' || stepId === 'q7') return SUBSTANCES.filter(s => ever.includes(s.id));
+    if (stepId === 'q3' || stepId === 'q4') return SUBSTANCES.filter(s => recent.includes(s.id));
+    if (stepId === 'q5') return SUBSTANCES.filter(s => recentNonTobacco.includes(s.id));
+    return [];
+  }
+
+  function validateStep(stepId) {
+    stepError = '';
+    if (stepId === 'info') return true;
+    if (stepId === 'q1') {
+      const missing = SUBSTANCES.filter(s => state.q1[s.id] !== 0 && state.q1[s.id] !== 1);
+      if (missing.length) {
+        stepError = `กรุณาตอบคำถามที่ 1 ให้ครบทุกข้อ (เหลืออีก ${missing.length} ข้อ)`;
+        return false;
+      }
+      if (state.q1.j === 1 && !String(state.other_name || '').trim()) {
+        stepError = 'กรุณาระบุชื่อสารเสพติดอื่น ๆ ในข้อ j.';
+        return false;
+      }
+      return true;
+    }
+    if (['q2', 'q3', 'q4', 'q5', 'q6', 'q7'].includes(stepId)) {
+      const list = getDisplayedSubstancesForStep(stepId);
+      const map = state[stepId];
+      const missing = list.filter(s => map[s.id] === null || map[s.id] === undefined);
+      if (missing.length) {
+        stepError = `กรุณาเลือกคำตอบให้ครบทุกสารในหน้านี้ (เหลืออีก ${missing.length} ข้อ)`;
+        return false;
+      }
+      return true;
+    }
+    if (stepId === 'q8') {
+      if (!state.q8) {
+        stepError = 'กรุณาเลือกคำตอบสำหรับคำถามที่ 8 (การใช้สารเสพติดโดยการฉีด)';
+        return false;
+      }
+      if (state.q8 === 'recent_3m' && !state.q8_pattern) {
+        stepError = 'กรุณาระบุรูปแบบความถี่ของการฉีดยาภายใน 3 เดือนที่ผ่านมา';
+        return false;
+      }
+      return true;
+    }
+    return true;
+  }
+
+  // Stepper rendering
+  function renderStepper() {
+    const active = getActiveSteps(state);
+    const curIdx = active.indexOf(currentStep);
+    const el = $('stepper');
+    el.innerHTML = '';
+    STEP_META.forEach(sm => {
+      const isSkipped = !active.includes(sm.id);
+      const isActive = sm.id === currentStep;
+      const stepIdx = active.indexOf(sm.id);
+      const isDone = !isSkipped && !isActive && (visitedSteps.has(sm.id) || (curIdx > stepIdx && stepIdx >= 0));
+      const canClick = !isSkipped && (visitedSteps.has(sm.id) || sm.id === 'info' || stepIdx <= curIdx);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'step-chip' + (isActive ? ' active' : '') + (isDone ? ' done' : '') + (isSkipped ? ' skipped' : '');
+      btn.textContent = sm.label;
+      btn.disabled = !canClick;
+      if (!isSkipped && canClick) {
+        btn.onclick = () => {
+          if (stepIdx > curIdx && !validateStep(currentStep)) { renderWizard(); return; }
+          goToStep(sm.id);
+        };
+      }
+      el.appendChild(btn);
+    });
+  }
+
+  // Step Content Rendering
+  function renderWizard() {
+    renderStepper();
+    const box = $('step-container');
+    if (currentStep === 'info') renderInfoStep(box);
+    else if (currentStep === 'q1') renderQ1Step(box);
+    else if (['q2', 'q3', 'q4', 'q5', 'q6', 'q7'].includes(currentStep)) renderMatrixStep(box, currentStep);
+    else if (currentStep === 'q8') renderQ8Step(box);
+    else if (currentStep === 'result') renderResultStep(box);
+  }
+
+  function renderInfoStep(box) {
+    const m = state.meta;
+    box.innerHTML = `
+      <div class="q-header">
+        <h2>ข้อมูลเบื้องต้นและข้อแนะนำก่อนสัมภาษณ์</h2>
+        <p class="hint">กรอกข้อมูลเบื้องต้นของแบบคัดกรอง (สามารถเว้นว่างได้หากใช้ทดลองประเมิน) แนะนำให้ใช้รหัสผู้รับบริการแทนชื่อ-นามสกุลจริง</p>
+      </div>
+      <div class="grid">
+        <label class="f">เลขที่ประจำตัว / รหัสผู้รับบริการ
+          <input type="text" id="meta-pid" placeholder="เช่น HC001" autocomplete="off" value="${escHtml(m.participant_id)}">
+        </label>
+        <label class="f">วันที่สัมภาษณ์
+          <input type="date" id="meta-date" value="${escHtml(m.interview_date)}">
+        </label>
+        <label class="f">ชื่อผู้สัมภาษณ์
+          <input type="text" id="meta-interviewer" placeholder="ไม่บังคับ" value="${escHtml(m.interviewer)}">
+        </label>
+        <label class="f">ชื่อหน่วยบริการ / โครงการ
+          <input type="text" id="meta-facility" placeholder="ไม่บังคับ" value="${escHtml(m.facility)}">
+        </label>
+      </div>
+      <label class="check">
+        <input type="checkbox" id="meta-prlt" ${m.prlt_mode ? 'checked' : ''}>
+        <span>แสดงเกณฑ์คัดกรองงานวิจัย PRLT ในหน้าสรุปผล (CRF-01: คะแนนรายสารยกเว้นยาสูบ ≥ 4 ไม่ผ่านเกณฑ์)</span>
+      </label>
+      <div class="callout info">
+        <div class="row-between">
+          <strong>ข้อแนะนำ (กรุณาอ่านให้ผู้ป่วยฟัง)</strong>
+          <button type="button" class="btn small" id="btn-info-card">เปิดบัตรคำตอบ</button>
+        </div>
+        <ul>
+          <li>คำถามต่อไปนี้เกี่ยวกับประสบการณ์ของคุณในการใช้เครื่องดื่มแอลกอฮอล์ ผลิตภัณฑ์ยาสูบ และสารเสพติดชนิดอื่น ๆ ตลอดชีวิตของคุณและภายในสามเดือนที่ผ่านมา สารเสพติดเหล่านี้อาจจะใช้โดยการสูบ กลืน นัด สูดดม ฉีด หรือกินเป็นยาเม็ดก็ได้ (แสดงบัตรคำตอบ)</li>
+          <li>คุณอาจได้รับสารเสพติดเหล่านี้บางชนิดโดยแพทย์สั่งให้ (เช่น ยากล่อมประสาท ยาแก้ปวด) ในการสัมภาษณ์ครั้งนี้ เราจะไม่รวมถึงยาต่าง ๆ ที่คุณได้รับจากแพทย์ อย่างไรก็ตาม ถ้าคุณใช้ยาเหล่านี้ด้วยเหตุผลอื่นนอกเหนือจากที่แพทย์สั่ง หรือใช้บ่อยกว่าหรือปริมาณมากกว่าที่แพทย์สั่ง กรุณาแจ้งให้ผม/ดิฉันทราบด้วย</li>
+          <li>คำถามเหล่านี้จะรวมถึงการใช้สารเสพติดที่ผิดกฎหมายของคุณ โปรดมั่นใจว่า เราจะเก็บข้อมูลที่เกี่ยวกับการใช้สารเสพติดของคุณเป็นความลับที่สุด</li>
+        </ul>
+        <div class="hint"><strong>หมายเหตุ:</strong> ก่อนถามคำถาม ให้บัตรคำตอบ ASSIST แก่ผู้ป่วย</div>
+      </div>
+      <div class="row-between">
+        <span class="hint">กดปุ่มถัดไปเพื่อเริ่มคำถามข้อที่ 1</span>
+        <button type="button" class="btn primary" id="btn-info-next">เริ่มคำถามที่ 1 →</button>
+      </div>
+    `;
+    $('meta-pid').oninput = e => { state.meta.participant_id = e.target.value; };
+    $('meta-date').oninput = e => { state.meta.interview_date = e.target.value; };
+    $('meta-interviewer').oninput = e => { state.meta.interviewer = e.target.value; };
+    $('meta-facility').oninput = e => { state.meta.facility = e.target.value; };
+    $('meta-prlt').onchange = e => { state.meta.prlt_mode = e.target.checked; };
+    $('btn-info-card').onclick = () => openCardsModal('sub');
+    $('btn-info-next').onclick = nextStep;
+  }
+
+  function renderQ1Step(box) {
+    const allNo = SUBSTANCES.every(s => state.q1[s.id] === 0);
+    const hasError = Boolean(stepError);
+
+    box.innerHTML = `
+      <div class="q-header">
+        <div class="row-between">
+          <span class="pill neutral">คำถามที่ 1 / 8</span>
+          <div class="row">
+            <button type="button" class="btn small" id="btn-q1-all-no">เลือก "ไม่เคย" ทั้งหมด</button>
+            <button type="button" class="btn small" id="btn-q1-clear">ล้างคำตอบ</button>
+            <button type="button" class="btn soft small" id="btn-q1-card">ดูบัตรคำตอบ</button>
+          </div>
+        </div>
+        <div class="q-stem">ในชีวิตของคุณ คุณเคยใช้สารเสพติดต่อไปนี้หรือไม่ <span style="font-weight:400;color:var(--muted)">(การใช้นอกเหนือจากแพทย์สั่ง)</span></div>
+      </div>
+      <div class="q-list" id="q1-list"></div>
+      ${allNo ? `
+        <div class="callout warn">
+          <strong>ถามเพิ่มเติมหากทุกข้อตอบว่า ไม่เคย:</strong>
+          <div>“ไม่เคยเลยแม้กระทั่งตอนที่คุณยังเรียนหนังสืออยู่หรือ”</div>
+          <div class="hint">ถ้าตอบ “ไม่เคย” ทุกข้อ จบการสัมภาษณ์ · ถ้าตอบ “เคย” ข้อใดข้อหนึ่ง ถามคำถามที่ 2 ต่อสำหรับสารเสพติดแต่ละชนิดที่เคยใช้</div>
+        </div>
+      ` : ''}
+      <div id="step-err" class="err" role="alert" ${hasError ? '' : 'hidden'}>${escHtml(stepError)}</div>
+      <div class="row-between">
+        <button type="button" class="btn" id="btn-q1-prev">← ย้อนกลับ</button>
+        <button type="button" class="btn primary" id="btn-q1-next">${allNo ? 'ยืนยันไม่เคยใช้ทุกชนิด → สรุปผล' : 'ถัดไป (คำถามที่ 2) →'}</button>
+      </div>
+    `;
+
+    const listEl = $('q1-list');
+    SUBSTANCES.forEach(s => {
+      const val = state.q1[s.id];
+      const unanswered = hasError && val !== 0 && val !== 1;
+      const missingOther = hasError && s.isOther && val === 1 && !String(state.other_name || '').trim();
+      const item = document.createElement('div');
+      item.className = 'q-item' + ((unanswered || missingOther) ? ' unanswered' : '');
+      item.innerHTML = `
+        <div class="row-between">
+          <div class="q-sub">
+            <span class="sub-code">${s.id}.</span>
+            <span class="sub-name">${escHtml(s.name)}</span>
+            <span class="sub-ex">(${escHtml(s.examples)})</span>
+          </div>
+          <div class="opts">
+            <button type="button" class="opt-btn no" data-sub="${s.id}" data-val="0" aria-pressed="${val === 0 ? 'true' : 'false'}">ไม่เคย</button>
+            <button type="button" class="opt-btn yes" data-sub="${s.id}" data-val="1" aria-pressed="${val === 1 ? 'true' : 'false'}">เคย</button>
+          </div>
+        </div>
+        ${s.isOther && val === 1 ? `
+          <div class="other-wrap">
+            <label for="other-name-input" class="hint" style="font-weight:600">ระบุชื่อสาร:</label>
+            <input type="text" id="other-name-input" placeholder="เช่น กระท่อม, ยาแก้ไอ ฯลฯ" value="${escHtml(state.other_name)}">
+          </div>
+        ` : ''}
+      `;
+      item.querySelectorAll('.opt-btn').forEach(btn => {
+        btn.onclick = () => {
+          state.q1[s.id] = Number(btn.dataset.val);
+          stepError = '';
+          renderWizard();
+        };
+      });
+      const otherInp = item.querySelector('#other-name-input');
+      if (otherInp) {
+        otherInp.oninput = e => { state.other_name = e.target.value; };
+      }
+      listEl.appendChild(item);
+    });
+
+    $('btn-q1-all-no').onclick = () => {
+      SUBSTANCES.forEach(s => { state.q1[s.id] = 0; });
+      stepError = '';
+      renderWizard();
+    };
+    $('btn-q1-clear').onclick = () => {
+      SUBSTANCES.forEach(s => { state.q1[s.id] = null; });
+      stepError = '';
+      renderWizard();
+    };
+    $('btn-q1-card').onclick = () => openCardsModal('sub');
+    $('btn-q1-prev').onclick = prevStep;
+    $('btn-q1-next').onclick = nextStep;
+  }
+
+  const MATRIX_QUESTIONS = {
+    q2: {
+      num: 2,
+      stem: 'ในช่วงสามเดือนที่ผ่านมา คุณใช้สาร........... บ่อยเพียงไร',
+      note: 'ถามเฉพาะสารที่ตอบ “เคย” ในคำถามที่ 1 · ถ้าตอบ “ไม่เคย” ใช้สารทุกตัวในคำถามที่ 2 จะข้ามไปคำถามที่ 6 อัตโนมัติ',
+      opts: Q2_OPTS,
+      cardTab: '3m'
+    },
+    q3: {
+      num: 3,
+      stem: 'ในช่วงสามเดือนที่ผ่านมา คุณเคยรู้สึกอยากที่จะใช้สาร... อย่างรุนแรง บ่อยเพียงไร',
+      note: 'ถามเฉพาะสารที่ใช้ในช่วง 3 เดือนที่ผ่านมา (Q2 > 0)',
+      opts: Q3_OPTS,
+      cardTab: '3m'
+    },
+    q4: {
+      num: 4,
+      stem: 'ในช่วงสามเดือนที่ผ่านมา การใช้สาร... ทำให้เกิดปัญหาสุขภาพ ครอบครัว สังคม กฎหมาย หรือการเงินกับคุณบ่อยเพียงไร',
+      note: 'ถามเฉพาะสารที่ใช้ในช่วง 3 เดือนที่ผ่านมา (Q2 > 0)',
+      opts: Q4_OPTS,
+      cardTab: '3m'
+    },
+    q5: {
+      num: 5,
+      stem: 'ในช่วงสามเดือนที่ผ่านมา คุณไม่สามารถทำกิจกรรมที่คุณควรจะทำได้ตามปกติเนื่องจากคุณใช้สาร... บ่อยเพียงไร',
+      note: 'ถามเฉพาะสารที่ใช้ในช่วง 3 เดือนที่ผ่านมา ยกเว้นผลิตภัณฑ์ยาสูบ (a.) ซึ่งไม่คิดคะแนนในข้อนี้',
+      opts: Q5_OPTS,
+      cardTab: '3m'
+    },
+    q6: {
+      num: 6,
+      stem: 'เพื่อนฝูง ญาติ หรือคนอื่นเคยแสดงความกังวล หรือตักเตือนคุณเกี่ยวกับการใช้สาร... ของคุณหรือไม่',
+      note: 'ถามสำหรับสารเสพติดทุกชนิดที่เคยใช้ (ตอบ “เคย” ในคำถามที่ 1)',
+      opts: Q67_OPTS,
+      cardTab: 'life'
+    },
+    q7: {
+      num: 7,
+      stem: 'คุณเคยพยายามหยุดหรือใช้สาร... ให้น้อยลงแต่ทำไม่สำเร็จ หรือไม่',
+      note: 'ถามสำหรับสารเสพติดทุกชนิดที่เคยใช้ (ตอบ “เคย” ในคำถามที่ 1)',
+      opts: Q67_OPTS,
+      cardTab: 'life'
+    }
+  };
+
+  function renderMatrixStep(box, stepId) {
+    const cfg = MATRIX_QUESTIONS[stepId];
+    const items = getDisplayedSubstancesForStep(stepId);
+    const hasError = Boolean(stepError);
+    const { recent, recentNonTobacco } = getEligibleSubstances(state);
+
+    let skipBanner = '';
+    if (stepId === 'q6' && recent.length === 0) {
+      skipBanner = '<div class="callout info">ข้ามคำถามที่ 3–5 อัตโนมัติ เนื่องจากไม่เคยใช้สารใดเลยในช่วง 3 เดือนที่ผ่านมา (คำถามที่ 2 ตอบ “ไม่เคย” ทุกข้อ)</div>';
+    } else if (stepId === 'q6' && recent.length > 0 && recentNonTobacco.length === 0) {
+      skipBanner = '<div class="callout info">ข้ามคำถามที่ 5 อัตโนมัติ เนื่องจากในช่วง 3 เดือนที่ผ่านมาใช้เฉพาะผลิตภัณฑ์ยาสูบ</div>';
+    }
+
+    const active = getActiveSteps(state);
+    const nextIdx = active.indexOf(stepId) + 1;
+    const nextStepId = active[nextIdx];
+    const nextLabel = nextStepId ? STEP_META.find(s => s.id === nextStepId).label : 'ถัดไป';
+
+    box.innerHTML = `
+      <div class="q-header">
+        <div class="row-between">
+          <span class="pill neutral">คำถามที่ ${cfg.num} / 8 · แสดง ${items.length} สารที่เข้าเกณฑ์</span>
+          <div class="row">
+            <button type="button" class="btn small" id="btn-m-all-no">เลือก "ไม่เคย" ทุกข้อในหน้านี้</button>
+            <button type="button" class="btn soft small" id="btn-m-card">ดูบัตรคำตอบ</button>
+          </div>
+        </div>
+        <div class="q-stem">${escHtml(cfg.stem)}</div>
+        <div class="hint">${escHtml(cfg.note)}</div>
+      </div>
+      ${skipBanner}
+      <div class="q-list" id="m-list"></div>
+      <div id="step-err" class="err" role="alert" ${hasError ? '' : 'hidden'}>${escHtml(stepError)}</div>
+      <div class="row-between">
+        <button type="button" class="btn" id="btn-m-prev">← ย้อนกลับ</button>
+        <button type="button" class="btn primary" id="btn-m-next">ถัดไป (${escHtml(nextLabel)}) →</button>
+      </div>
+    `;
+
+    const listEl = $('m-list');
+    items.forEach(s => {
+      const val = state[stepId][s.id];
+      const unanswered = hasError && (val === null || val === undefined);
+      const dispName = getSubstanceDisplayName(s, state.other_name);
+      const item = document.createElement('div');
+      item.className = 'q-item' + (unanswered ? ' unanswered' : '');
+      item.innerHTML = `
+        <div class="q-sub">
+          <span class="sub-code">${s.id}.</span>
+          <span class="sub-name">${escHtml(dispName)}</span>
+          <span class="sub-ex">(${escHtml(s.examples)})</span>
+        </div>
+        <div class="opts">
+          ${cfg.opts.map(o => `
+            <button type="button" class="opt-btn" data-sub="${s.id}" data-val="${o.v}" aria-pressed="${val === o.v ? 'true' : 'false'}">
+              <span>${escHtml(o.l)}</span><span class="pts">${o.v}</span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+      item.querySelectorAll('.opt-btn').forEach(btn => {
+        btn.onclick = () => {
+          state[stepId][s.id] = Number(btn.dataset.val);
+          stepError = '';
+          renderWizard();
+        };
+      });
+      listEl.appendChild(item);
+    });
+
+    $('btn-m-all-no').onclick = () => {
+      items.forEach(s => { state[stepId][s.id] = 0; });
+      stepError = '';
+      renderWizard();
+    };
+    $('btn-m-card').onclick = () => openCardsModal(cfg.cardTab);
+    $('btn-m-prev').onclick = prevStep;
+    $('btn-m-next').onclick = nextStep;
+  }
+
+  function renderQ8Step(box) {
+    const hasError = Boolean(stepError);
+    const showPattern = state.q8 === 'recent_3m';
+    const selectedPatternObj = Q8_PATTERNS.find(p => p.v === state.q8_pattern);
+
+    box.innerHTML = `
+      <div class="q-header">
+        <div class="row-between">
+          <span class="pill neutral">คำถามที่ 8 / 8</span>
+          <button type="button" class="btn soft small" id="btn-q8-card">ดูบัตรคำตอบ</button>
+        </div>
+        <div class="q-stem">คุณเคยใช้สารเสพติดใด ๆ โดยการฉีดหรือไม่ <span style="font-weight:400;color:var(--muted)">(การใช้นอกเหนือจากแพทย์สั่ง)</span></div>
+        <div class="hint">หมายเหตุ: คำถามที่ 8 ไม่นำไปบวกในคะแนนรายสาร แต่ใช้ประเมินความเสี่ยงและแนวทางการดูแลรักษาจากการใช้สารแบบฉีด</div>
+      </div>
+      <div class="q-item ${hasError && !state.q8 ? 'unanswered' : ''}">
+        <div class="opts" id="q8-opts">
+          ${Q8_OPTS.map(o => `
+            <button type="button" class="opt-btn" data-val="${o.v}" aria-pressed="${state.q8 === o.v ? 'true' : 'false'}">${escHtml(o.l)}</button>
+          `).join('')}
+        </div>
+      </div>
+      ${showPattern ? `
+        <div class="callout warn">
+          <strong>ข้อความสำคัญ:</strong> ควรถามผู้ป่วยที่เคยฉีดสารเสพติดในช่วงสามเดือนที่ผ่านมาเกี่ยวกับรูปแบบของการฉีดในช่วงเวลานี้ เพื่อประเมินระดับความเสี่ยงและระยะเวลาที่ดีที่สุดสำหรับการบำบัดรักษา
+        </div>
+        <div class="q-item ${hasError && !state.q8_pattern ? 'unanswered' : ''}">
+          <div style="font-weight:600">รูปแบบของการฉีดยา (ภายใน 3 เดือนที่ผ่านมา)</div>
+          <div class="opts" id="q8-pat-opts" style="flex-direction:column;align-items:stretch">
+            ${Q8_PATTERNS.map(p => `
+              <button type="button" class="opt-btn" style="justify-content:flex-start;text-align:left" data-pat="${p.v}" aria-pressed="${state.q8_pattern === p.v ? 'true' : 'false'}">${escHtml(p.l)}</button>
+            `).join('')}
+          </div>
+          ${selectedPatternObj ? `
+            <div class="callout ${selectedPatternObj.v === 'gt4' ? 'bad' : 'warn'}" style="margin-top:4px">
+              <strong>แนวทางการบำบัด:</strong> ${escHtml(selectedPatternObj.rec)}
+            </div>
+          ` : ''}
+        </div>
+      ` : ''}
+      <div id="step-err" class="err" role="alert" ${hasError ? '' : 'hidden'}>${escHtml(stepError)}</div>
+      <div class="row-between">
+        <button type="button" class="btn" id="btn-q8-prev">← ย้อนกลับ</button>
+        <button type="button" class="btn primary" id="btn-q8-next">คำนวณคะแนนและสรุปผล →</button>
+      </div>
+    `;
+
+    box.querySelectorAll('#q8-opts .opt-btn').forEach(btn => {
+      btn.onclick = () => {
+        state.q8 = btn.dataset.val;
+        if (state.q8 !== 'recent_3m') state.q8_pattern = null;
+        stepError = '';
+        renderWizard();
+      };
+    });
+    box.querySelectorAll('#q8-pat-opts .opt-btn').forEach(btn => {
+      btn.onclick = () => {
+        state.q8_pattern = btn.dataset.pat;
+        stepError = '';
+        renderWizard();
+      };
+    });
+    $('btn-q8-card').onclick = () => openCardsModal('life');
+    $('btn-q8-prev').onclick = prevStep;
+    $('btn-q8-next').onclick = nextStep;
+  }
+
+  function renderResultStep(box) {
+    const res = computeScores(state);
+    const meta = state.meta;
+    const pid = meta.participant_id ? meta.participant_id : 'ไม่ระบุรหัส';
+    const riskLabelMap = { low: 'ความเสี่ยงต่ำ', moderate: 'ความเสี่ยงปานกลาง', high: 'ความเสี่ยงสูง' };
+    const q8Label = Q8_OPTS.find(o => o.v === res.injection.status)?.l || 'ไม่เคย';
+    const maxSubText = res.maxSubstancesAll.length ? res.maxSubstancesAll.join(', ') : 'ไม่มีสารที่ได้คะแนน';
+    const maxNonTobText = res.maxSubstancesExclTobacco.length ? res.maxSubstancesExclTobacco.join(', ') : 'ไม่มี (0 คะแนน)';
+
+    const rowsToRender = showOnlyEverInResult
+      ? SUBSTANCES.filter(s => res.perSubstance[s.id].usedEver)
+      : SUBSTANCES;
+
+    box.innerHTML = `
+      <div class="print-only" style="border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px">
+        <div style="font-size:16pt;font-weight:700">บัตรรายงานผลแบบคัดกรอง ASSIST V3.1 (WHO ฉบับภาษาไทย)</div>
+        <div>รหัสผู้รับบริการ: <b>${escHtml(pid)}</b> · วันที่สัมภาษณ์: <b>${escHtml(meta.interview_date || '-')}</b> · ผู้สัมภาษณ์: <b>${escHtml(meta.interviewer || '-')}</b> · หน่วยบริการ: <b>${escHtml(meta.facility || '-')}</b></div>
+      </div>
+
+      <div class="row-between no-print">
+        <div>
+          <span class="pill ok" style="background:var(--accent-soft);color:var(--accent)">สรุปผลการประเมิน ASSIST V3.1</span>
+          <h2 style="margin-top:6px">รหัสผู้รับบริการ: ${escHtml(pid)} <span class="hint" style="font-weight:400">· วันที่ ${escHtml(meta.interview_date || '-')}</span></h2>
+        </div>
+        <div class="row">
+          <button type="button" class="btn small" id="btn-copy-summary">คัดลอกสรุปผล (CRF)</button>
+          <button type="button" class="btn small" id="btn-print-res">พิมพ์ / PDF</button>
+          <button type="button" class="btn small" id="btn-csv-res">ส่งออก CSV</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-lbl">สารเสพติดที่เคยใช้ / ใน 3 เดือน</div>
+          <div class="kpi-val">${res.everCount} <span style="font-size:14px;color:var(--muted)">/ ${res.recentCount} ชนิด</span></div>
+          <div class="kpi-sub">จากทั้งหมด 10 กลุ่มสาร</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl">คะแนนสูงสุดรวมทุกสาร</div>
+          <div class="kpi-val">${res.maxScoreAll}</div>
+          <div class="kpi-sub">${escHtml(maxSubText)}</div>
+        </div>
+        ${meta.prlt_mode ? `
+          <div class="kpi ${res.prltScreenPass ? 'pass' : 'fail'}">
+            <div class="kpi-lbl">เกณฑ์คัดกรอง PRLT (CRF-01, ยกเว้นยาสูบ)</div>
+            <div class="kpi-val">${res.prltScreenPass ? 'ผ่านเกณฑ์' : 'ไม่ผ่านเกณฑ์'}</div>
+            <div class="kpi-sub">สูงสุดยกเว้นยาสูบ: <b>${res.maxScoreExclTobacco}</b> (${escHtml(maxNonTobText)}) · เกณฑ์คัดออก ≥ 4</div>
+          </div>
+        ` : ''}
+        <div class="kpi">
+          <div class="kpi-lbl">ระดับความเสี่ยงสูงสุด / การฉีด (Q8)</div>
+          <div class="kpi-val" style="font-size:17px"><span class="pill ${res.highestRisk}">${riskLabelMap[res.highestRisk]}</span></div>
+          <div class="kpi-sub">Q8: ${escHtml(q8Label)}</div>
+        </div>
+      </div>
+
+      ${res.injection.status !== 'never' ? `
+        <div class="callout ${res.injection.pattern === 'gt4' ? 'bad' : 'warn'}">
+          <strong>ข้อค้นพบจากการฉีดสารเสพติด (คำถามที่ 8): ${escHtml(q8Label)}</strong>
+          <div>${escHtml(res.injection.recommendation)}</div>
+        </div>
+      ` : ''}
+
+      <div class="row-between">
+        <h3>คะแนนความเกี่ยวข้องกับสารเสพติดเฉพาะชนิด (Specific Substance Involvement Score)</h3>
+        <label class="check no-print" style="font-size:13px">
+          <input type="checkbox" id="chk-only-ever" ${showOnlyEverInResult ? 'checked' : ''}>
+          <span>แสดงเฉพาะสารที่เคยใช้</span>
+        </label>
+      </div>
+
+      <div class="tbl">
+        <table>
+          <thead>
+            <tr>
+              <th>สารเสพติด</th>
+              <th class="num">Q1</th>
+              <th class="num">Q2</th>
+              <th class="num">Q3</th>
+              <th class="num">Q4</th>
+              <th class="num">Q5</th>
+              <th class="num">Q6</th>
+              <th class="num">Q7</th>
+              <th class="num">คะแนน</th>
+              <th>ระดับความเสี่ยง</th>
+              <th>แนวทางการดูแลช่วยเหลือ (WHO)</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsToRender.length === 0 ? `
+              <tr><td colspan="11" class="empty">ไม่เคยใช้สารเสพติดชนิดใดเลยตลอดชีวิต</td></tr>
+            ` : rowsToRender.map(s => {
+              const ps = res.perSubstance[s.id];
+              const pct = Math.min(100, Math.round((ps.score / ps.maxPossible) * 100));
+              return `
+                <tr class="${ps.usedEver ? '' : 'muted-row'}">
+                  <td><b>${s.id}.</b> ${escHtml(ps.name)}</td>
+                  <td class="num">${ps.usedEver ? 'เคย' : 'ไม่เคย'}</td>
+                  <td class="num">${ps.eff.q2}</td>
+                  <td class="num">${ps.eff.q3}</td>
+                  <td class="num">${ps.eff.q4}</td>
+                  <td class="num">${ps.eff.q5 === null ? '–' : ps.eff.q5}</td>
+                  <td class="num">${ps.eff.q6}</td>
+                  <td class="num">${ps.eff.q7}</td>
+                  <td class="num">
+                    <div class="bar-wrap">
+                      <span style="min-width:22px;font-weight:700">${ps.score}</span>
+                      <div class="bar-track no-print"><div class="bar-fill ${ps.risk.level}" style="width:${pct}%"></div></div>
+                    </div>
+                  </td>
+                  <td><span class="pill ${ps.risk.level}">${escHtml(ps.risk.labelTh)}</span></td>
+                  <td>${escHtml(ps.risk.interventionTh)}</td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout" style="font-size:13px">
+        <div><strong>เกณฑ์การคำนวณคะแนนและแปลผล (WHO ASSIST V3.1 ฉบับภาษาไทย):</strong></div>
+        <div>• คะแนนรายสาร = <code>Q2 + Q3 + Q4 + Q5 + Q6 + Q7</code> (ผลิตภัณฑ์ยาสูบ ไม่รวม Q5; ไม่นำ Q1 และ Q8 มาคิดคะแนน)</div>
+        <div>• เครื่องดื่มแอลกอฮอล์ (b): <code>0–10</code> ไม่ต้องให้การบำบัด, <code>11–26</code> ให้การบำบัดแบบสั้น, <code>27+</code> ให้การบำบัดที่เข้มข้นมากขึ้น</div>
+        <div>• สารเสพติดอื่น (a, c–j): <code>0–3</code> ไม่ต้องให้การบำบัด, <code>4–26</code> ให้การบำบัดแบบสั้น, <code>27+</code> ให้การบำบัดที่เข้มข้นมากขึ้น</div>
+        <div class="hint">หมายเหตุทางวิชาการ: น้ำหนักคะแนนข้อ 3 ใช้เกณฑ์มาตรฐาน WHO ASSIST V3.1 (<code>0, 3, 4, 5, 6</code>) เหมือนกันทุกสาร a–j (ปรับแก้จากความคลาดเคลื่อนทางการพิมพ์ในแถว i–j ของคู่มือฉบับ พ.ศ. 2554)</div>
+      </div>
+
+      <div class="row-between no-print">
+        <div class="row">
+          <button type="button" class="btn" id="btn-edit-answers">← แก้ไขคำตอบ</button>
+          <button type="button" class="btn" id="btn-open-cards-res">ดูบัตรคำตอบ</button>
+        </div>
+        <button type="button" class="btn primary" id="btn-new-assess">เริ่มประเมินรายใหม่</button>
+      </div>
+    `;
+
+    $('chk-only-ever').onchange = e => {
+      showOnlyEverInResult = e.target.checked;
+      renderWizard();
+    };
+    $('btn-print-res').onclick = () => window.print();
+    $('btn-csv-res').onclick = () => {
+      const rec = saveCurrentRecord();
+      const safePid = (meta.participant_id || 'ASSIST').replace(/[^A-Za-z0-9_-]/g, '_');
+      downloadFile(`ASSIST_${safePid}_${meta.interview_date || todayISO()}.csv`, exportRecordsToCsv([rec]), 'text/csv;charset=utf-8');
+    };
+    $('btn-copy-summary').onclick = () => {
+      const lines = [
+        `ASSIST V3.1 — รหัส: ${pid} (${meta.interview_date || '-'})`,
+        `สารที่เคยใช้: ${res.everCount} ชนิด | ใช้ใน 3 เดือน: ${res.recentCount} ชนิด`,
+        `คะแนนสูงสุด (รวมทุกสาร): ${res.maxScoreAll} (${maxSubText})`,
+        `คะแนนสูงสุด (ยกเว้นยาสูบ): ${res.maxScoreExclTobacco} (${maxNonTobText}) -> PRLT CRF-01: ${res.prltScreenPass ? 'ผ่าน (< 4)' : 'ไม่ผ่าน (≥ 4)'}`,
+        `Q8 การฉีดสาร: ${q8Label}`
+      ];
+      SUBSTANCES.forEach(s => {
+        const ps = res.perSubstance[s.id];
+        if (ps.usedEver || ps.score > 0) {
+          lines.push(`- ${s.id}. ${ps.name}: ${ps.score} คะแนน (${ps.risk.labelTh} — ${ps.risk.interventionTh})`);
+        }
+      });
+      const text = lines.join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('คัดลอกข้อความสรุปผลแล้ว')).catch(() => showToast('คัดลอกไม่สำเร็จ'));
+      } else {
+        showToast('เบราว์เซอร์ไม่รองรับการคัดลอกอัตโนมัติ');
+      }
+    };
+    $('btn-edit-answers').onclick = () => goToStep('q1');
+    $('btn-open-cards-res').onclick = () => openCardsModal('sub');
+    $('btn-new-assess').onclick = () => {
+      state = createEmptyState(todayISO());
+      currentRecordId = null;
+      visitedSteps = new Set(['info']);
+      stepError = '';
+      goToStep('info');
+    };
+  }
+
+  // Saved Records View
+  function renderRecordsView() {
+    const records = loadRecords();
+    updateRecordsBadge(records.length);
+    const q = ($('search-records').value || '').trim().toLowerCase();
+    const filtered = q ? records.filter(r => {
+      const m = r.state?.meta || {};
+      return [m.participant_id, m.interviewer, m.facility, m.interview_date].some(v => String(v || '').toLowerCase().includes(q));
+    }) : records;
+
+    $('records-summary-lbl').textContent = `แสดง ${filtered.length} จาก ${records.length} รายการ`;
+    const tbody = $('records-tbody');
+    tbody.innerHTML = '';
+    if (!filtered.length) {
+      tbody.innerHTML = `<tr><td colspan="8" class="empty">${records.length ? 'ไม่พบรายการที่ตรงกับคำค้นหา' : 'ยังไม่มีข้อมูลที่บันทึกไว้ ทำแบบประเมินจนถึงหน้าสรุปผลเพื่อบันทึกอัตโนมัติ'}</td></tr>`;
+      return;
+    }
+
+    const riskMap = { low: 'ความเสี่ยงต่ำ', moderate: 'ความเสี่ยงปานกลาง', high: 'ความเสี่ยงสูง' };
+    filtered.forEach(r => {
+      const m = r.state?.meta || {};
+      const c = r.computed || computeScores(r.state);
+      const q8Text = Q8_OPTS.find(o => o.v === c.injection.status)?.l || 'ไม่เคย';
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><b>${escHtml(m.participant_id || 'ไม่ระบุรหัส')}</b>${m.interviewer ? `<div class="hint">${escHtml(m.interviewer)}</div>` : ''}</td>
+        <td>${escHtml(m.interview_date || '-')}</td>
+        <td class="num">${c.everCount}</td>
+        <td class="num"><b>${c.maxScoreExclTobacco}</b>${c.maxSubstancesExclTobacco.length ? `<div class="hint">${escHtml(c.maxSubstancesExclTobacco[0])}</div>` : ''}</td>
+        <td><span class="pill ${c.prltScreenPass ? 'low' : 'high'}">${c.prltScreenPass ? 'ผ่าน' : 'ไม่ผ่าน (≥ 4)'}</span></td>
+        <td><span class="pill ${c.highestRisk}">${riskMap[c.highestRisk]}</span></td>
+        <td>${escHtml(q8Text)}</td>
+        <td>
+          <div class="row" style="gap:6px">
+            <button type="button" class="btn small act-view">ดูผล</button>
+            <button type="button" class="btn small act-csv">CSV</button>
+            <button type="button" class="btn danger small act-del">ลบ</button>
+          </div>
+        </td>
+      `;
+      tr.querySelector('.act-view').onclick = () => {
+        state = JSON.parse(JSON.stringify(r.state));
+        currentRecordId = r.id;
+        visitedSteps = new Set(getActiveSteps(state));
+        showTab('assess');
+        goToStep('result');
+      };
+      tr.querySelector('.act-csv').onclick = () => {
+        const safePid = (m.participant_id || 'ASSIST').replace(/[^A-Za-z0-9_-]/g, '_');
+        downloadFile(`ASSIST_${safePid}_${m.interview_date || todayISO()}.csv`, exportRecordsToCsv([r]), 'text/csv;charset=utf-8');
+      };
+      tr.querySelector('.act-del').onclick = () => {
+        if (!confirm(`ลบข้อมูลของ "${m.participant_id || 'ไม่ระบุรหัส'}" (${m.interview_date || '-'}) ใช่หรือไม่?`)) return;
+        const next = loadRecords().filter(item => item.id !== r.id);
+        if (currentRecordId === r.id) currentRecordId = null;
+        saveRecords(next);
+        renderRecordsView();
+      };
+      tbody.appendChild(tr);
+    });
+  }
+
+  $('search-records').oninput = renderRecordsView;
+  $('btn-export-all-csv').onclick = () => {
+    const records = loadRecords();
+    if (!records.length) { showToast('ยังไม่มีข้อมูลสำหรับส่งออก'); return; }
+    downloadFile(`ASSIST_all_${todayISO()}.csv`, exportRecordsToCsv(records), 'text/csv;charset=utf-8');
+  };
+  $('btn-export-json').onclick = () => {
+    const records = loadRecords();
+    if (!records.length) { showToast('ยังไม่มีข้อมูลสำหรับสำรอง'); return; }
+    downloadFile(`ASSIST_backup_${todayISO()}.json`, JSON.stringify(records, null, 2), 'application/json;charset=utf-8');
+  };
+  $('btn-clear-all').onclick = () => {
+    const records = loadRecords();
+    if (!records.length) return;
+    if (!confirm(`ต้องการล้างข้อมูลที่บันทึกไว้ทั้งหมด (${records.length} รายการ) ใช่หรือไม่?`)) return;
+    currentRecordId = null;
+    saveRecords([]);
+    renderRecordsView();
+    showToast('ล้างข้อมูลทั้งหมดแล้ว');
+  };
+
+  // Init
+  updateRecordsBadge();
+  renderWizard();
+})();
+</script>
+</body>
+</html>
