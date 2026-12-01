@@ -3,10 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ASSIST V3.1 — แบบคัดกรองประสบการณ์การดื่มสุรา สูบบุหรี่ และใช้สารเสพติด</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>PRLT v9.4 Research Web</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
 <style>
+/* Layout: researcher console in one centred column; the task itself runs on a full-bleed, fixed mid-grey stage (PsychoPy [0,0,0]) identical in every theme */
 :root{
   --bg:#eef1f5; --surface:#ffffff; --sunken:#f6f8fb; --fg:#162231; --muted:#566273; --line:#d5dce5;
   --accent:#2c5a96; --accent-soft:#e3ebf6; --accent-ink:#ffffff;
@@ -15,6 +19,7 @@
   --bad:#b0281f; --bad-soft:#fbe5e3; --bad-line:#efb5b0;
   --font-body:"IBM Plex Sans Thai","Leelawadee UI","Sukhumvit Set","Noto Sans Thai",Tahoma,sans-serif;
   --font-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --stage:#808080; --stage-ink:#ffffff; --stage-dim:#e6e6e6; --win:#7cff9e; --lose:#ff8a80;
   --r:10px;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
@@ -23,1530 +28,1974 @@
   --ok:#6fd39c; --ok-soft:#14301f; --ok-line:#24573a;
   --warn:#f0b35c; --warn-soft:#33260f; --warn-line:#61471b;
   --bad:#ff8a80; --bad-soft:#3a1714; --bad-line:#6e2a24;
-  color-scheme:dark;
-}}
+  color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0f1520; --surface:#172131; --sunken:#121a27; --fg:#e4eaf2; --muted:#9aa7b8; --line:#2a3850;
   --accent:#7fa8e0; --accent-soft:#1d2d46; --accent-ink:#0f1520;
   --ok:#6fd39c; --ok-soft:#14301f; --ok-line:#24573a;
   --warn:#f0b35c; --warn-soft:#33260f; --warn-line:#61471b;
   --bad:#ff8a80; --bad-soft:#3a1714; --bad-line:#6e2a24;
-  color-scheme:dark;
-}
+  color-scheme:dark}
 
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.6}
-.wrap{max-width:960px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-
-/* Header */
+.wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 header.bar{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
-header.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:10px}
-.brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+header.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:baseline;gap:10px}
 .brand b{font-size:18px;letter-spacing:.01em}
-.brand span{font-family:var(--font-mono);font-size:12px;color:var(--muted);background:var(--sunken);border:1px solid var(--line);padding:2px 8px;border-radius:999px}
-.hdr-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.brand span{font-family:var(--font-mono);font-size:12px;color:var(--muted)}
+.hdr-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 nav.tabs{display:flex;gap:4px;background:var(--sunken);border:1px solid var(--line);border-radius:999px;padding:3px}
 nav.tabs button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:14px;padding:6px 14px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 nav.tabs button[aria-selected="true"]{background:var(--surface);color:var(--fg);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
-.badge-cnt{font-family:var(--font-mono);font-size:11px;padding:1px 6px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
-
-/* Main & Panels */
-main{padding-block:20px 56px;display:grid;gap:18px}
-h1{font-size:23px;line-height:1.35;margin:0;text-wrap:balance}
-h2{font-size:17px;line-height:1.4;margin:0}
-h3{font-size:15px;line-height:1.4;margin:0}
+.badge-cnt{font-family:var(--font-mono);font-size:11px;padding:1px 6px;border-radius:999px;background:var(--warn-soft);color:var(--warn);font-weight:600}
+main{padding-block:24px 48px;display:grid;gap:20px}
+h1{font-size:24px;line-height:1.3;margin:0;text-wrap:balance}
+h2{font-size:16px;margin:0 0 4px}
 p{margin:0}
-.lead{color:var(--muted);max-width:72ch}
+.lead{color:var(--muted);max-width:70ch}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:grid;gap:16px;min-width:0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
 label.f{display:grid;gap:4px;font-size:13px;color:var(--muted);font-weight:500}
-input[type="text"],input[type="date"],input[type="search"],select{
-  font:inherit;font-size:15px;color:var(--fg);background:var(--sunken);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%;min-height:42px
-}
+input,select{font:inherit;font-size:15px;color:var(--fg);background:var(--sunken);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%}
+input[type="checkbox"]{width:auto;padding:0}
 input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .hint{font-size:13px;color:var(--muted)}
 .check{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer}
-.check input{width:18px;height:18px;margin-top:3px;flex-shrink:0;accent-color:var(--accent)}
+.check input{width:17px;height:17px;margin-top:4px;flex-shrink:0;accent-color:var(--accent)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .row-between{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
-
-/* Buttons */
-.btn{font:inherit;font-size:14px;font-weight:600;border-radius:8px;padding:10px 16px;min-height:42px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--fg);display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background-color .12s,border-color .12s,transform .05s}
+.btn{font:inherit;font-size:15px;font-weight:600;border-radius:8px;padding:10px 18px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--fg);display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .btn:hover{background:var(--sunken)}
-.btn:active{transform:translateY(1px)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .btn.primary:hover{filter:brightness(1.06);background:var(--accent)}
 .btn.soft{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
-.btn.danger{background:var(--bad-soft);border-color:var(--bad-line);color:var(--bad)}
-.btn.small{font-size:13px;padding:6px 12px;min-height:34px;font-weight:500}
-.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
-
-/* Stepper */
-.stepper{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 6px;scrollbar-width:thin}
-.step-chip{border:1px solid var(--line);background:var(--surface);color:var(--muted);font:inherit;font-size:13px;font-weight:500;padding:6px 11px;border-radius:999px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
-.step-chip.active{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
-.step-chip.done{background:var(--ok-soft);border-color:var(--ok-line);color:var(--ok)}
-.step-chip.skipped{background:var(--sunken);color:var(--muted);opacity:.5;text-decoration:line-through;cursor:not-allowed}
-.step-chip:disabled{cursor:not-allowed}
-
-/* Callouts & Instructions */
-.callout{border-radius:var(--r);padding:14px 16px;border:1px solid var(--line);background:var(--sunken);display:grid;gap:8px;font-size:14px}
-.callout.info{background:var(--accent-soft);border-color:transparent}
-.callout.warn{background:var(--warn-soft);border-color:var(--warn-line)}
-.callout.bad{background:var(--bad-soft);border-color:var(--bad-line)}
-.callout.ok{background:var(--ok-soft);border-color:var(--ok-line)}
-.callout ul{margin:0;padding-left:20px;display:grid;gap:6px}
+.btn.small{font-size:13px;padding:6px 12px;font-weight:500}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.status{display:inline-flex;align-items:center;gap:8px;font-size:13px;padding:6px 12px;border-radius:999px;background:var(--sunken);border:1px solid var(--line);color:var(--muted)}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--muted);display:inline-block}
+.status.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}.status.ok i{background:var(--ok)}
+.status.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}.status.warn i{background:var(--warn)}
+.status.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}.status.bad i{background:var(--bad)}
 .err{color:var(--bad);font-size:13px;font-weight:500}
 
-/* Question Rows & Segmented Buttons */
-.q-header{display:grid;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--line)}
-.q-stem{font-size:18px;font-weight:600;line-height:1.45}
-.q-list{display:grid;gap:10px}
-.q-item{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--sunken);display:grid;gap:10px}
-.q-item.unanswered{border-color:var(--bad);background:var(--bad-soft)}
-.q-sub{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.sub-code{font-family:var(--font-mono);font-weight:600;font-size:13px;background:var(--accent-soft);color:var(--accent);padding:2px 8px;border-radius:6px;min-width:28px;text-align:center}
-.sub-name{font-weight:600;font-size:15px}
-.sub-ex{font-size:13px;color:var(--muted)}
-.other-wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:2px}
-.other-wrap input{max-width:340px;background:var(--surface)}
+/* Callout / Guard box */
+.callout{border-radius:8px;padding:12px 14px;border:1px solid var(--line);background:var(--sunken);font-size:14px;display:grid;gap:8px}
+.callout.ok{background:var(--ok-soft);border-color:var(--ok-line);color:var(--ok)}
+.callout.warn{background:var(--warn-soft);border-color:var(--warn-line);color:var(--warn)}
+.callout.bad{background:var(--bad-soft);border-color:var(--bad-line);color:var(--bad)}
+.callout.info{background:var(--accent-soft);border-color:transparent;color:var(--fg)}
 
-.opts{display:flex;flex-wrap:wrap;gap:8px}
-.opt-btn{
-  border:1px solid var(--line);background:var(--surface);color:var(--fg);
-  font:inherit;font-size:14px;font-weight:500;padding:8px 13px;min-height:42px;border-radius:8px;
-  cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .1s
-}
-.opt-btn:hover{border-color:var(--accent)}
-.opt-btn .pts{font-family:var(--font-mono);font-size:12px;color:var(--muted);background:var(--sunken);padding:1px 6px;border-radius:5px}
-.opt-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
-.opt-btn[aria-pressed="true"] .pts{background:rgba(255,255,255,.22);color:var(--accent-ink)}
-.opt-btn.yes[aria-pressed="true"]{background:var(--warn);border-color:var(--warn);color:#fff}
-.opt-btn.no[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:#fff}
+/* schedule strip */
+.sched{display:grid;gap:6px}
+.sched-bar{display:flex;height:34px;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.sched-bar div{display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:12px;color:var(--fg);border-right:2px solid var(--surface);min-width:0}
+.sched-bar div:last-child{border-right:0}
+.sched-bar .a{background:var(--accent-soft)}.sched-bar .b{background:var(--sunken)}
+.sched-axis{position:relative;height:16px;font-family:var(--font-mono);font-size:11px;color:var(--muted)}
+.sched-axis span{position:absolute;transform:translateX(-50%)}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.kv div{background:var(--sunken);border-radius:8px;padding:10px 12px}
+.kv dt{font-size:12px;color:var(--muted)}.kv dd{margin:0;font-family:var(--font-mono);font-size:14px;font-variant-numeric:tabular-nums}
+dl{margin:0}
 
-/* Result KPIs & Table */
-.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:12px}
-.kpi{border:1px solid var(--line);background:var(--sunken);border-radius:10px;padding:14px;display:grid;gap:4px;align-content:start}
-.kpi.pass{background:var(--ok-soft);border-color:var(--ok-line)}
-.kpi.fail{background:var(--bad-soft);border-color:var(--bad-line)}
-.kpi-lbl{font-size:12px;color:var(--muted);font-weight:500}
-.kpi-val{font-family:var(--font-mono);font-size:22px;font-weight:600;line-height:1.25}
-.kpi-sub{font-size:13px;color:var(--muted)}
-
+/* data table */
 .tbl{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
 table{border-collapse:collapse;width:100%;font-size:13px}
-th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
-th{background:var(--sunken);color:var(--muted);font-weight:600;font-size:12px;white-space:nowrap}
-td.num,th.num{font-family:var(--font-mono);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:var(--sunken);color:var(--muted);font-weight:500;font-size:12px}
+td.num{font-family:var(--font-mono);font-variant-numeric:tabular-nums;text-align:right}
 tr:last-child td{border-bottom:0}
-tr.muted-row{opacity:.55}
+.pill{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--sunken);display:inline-block}
+.pill.complete,.pill.synced,.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.aborted,.pill.error,.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.in_progress,.pill.pending,.pill.partial,.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.test,.pill.local_only{background:var(--accent-soft);color:var(--accent)}
+.empty{padding:24px;text-align:center;color:var(--muted);font-size:14px}
+code{font-family:var(--font-mono);font-size:13px;background:var(--sunken);padding:1px 5px;border-radius:4px}
 
-.pill{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;display:inline-block;white-space:nowrap}
-.pill.low{background:var(--ok-soft);color:var(--ok)}
-.pill.moderate{background:var(--warn-soft);color:var(--warn)}
-.pill.high{background:var(--bad-soft);color:var(--bad)}
-.pill.neutral{background:var(--sunken);color:var(--muted);border:1px solid var(--line)}
-
-.bar-wrap{display:flex;align-items:center;gap:8px;min-width:110px}
-.bar-track{flex:1;height:8px;background:var(--sunken);border:1px solid var(--line);border-radius:999px;overflow:hidden;min-width:54px}
-.bar-fill{height:100%;border-radius:999px}
-.bar-fill.low{background:var(--ok)}
-.bar-fill.moderate{background:var(--warn)}
-.bar-fill.high{background:var(--bad)}
-
-.empty{padding:28px;text-align:center;color:var(--muted);font-size:14px}
-code{font-family:var(--font-mono);font-size:12.5px;background:var(--sunken);padding:1px 5px;border-radius:4px}
-
-/* Modal: Patient Response Cards */
-.modal-backdrop{position:fixed;inset:0;z-index:100;background:rgba(15,23,35,.68);display:flex;align-items:center;justify-content:center;padding:16px}
-.modal-card{background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:14px;width:min(860px,100%);max-height:90vh;display:grid;grid-template-rows:auto auto 1fr auto;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+/* Modal (CRF-03 summary) */
+.modal-backdrop{position:fixed;inset:0;z-index:120;background:rgba(15,23,35,.68);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal-card{background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:14px;width:min(760px,100%);max-height:90vh;display:grid;grid-template-rows:auto 1fr auto;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.35)}
 .modal-head{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
-.modal-tabs{display:flex;gap:8px;padding:12px 20px;background:var(--sunken);border-bottom:1px solid var(--line);flex-wrap:wrap}
 .modal-body{padding:20px;overflow-y:auto;display:grid;gap:14px}
-.modal-foot{padding:12px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end}
-.card-item{border:1px solid var(--line);border-radius:10px;padding:13px 16px;background:var(--sunken);font-size:17px;line-height:1.55}
-.card-item b{color:var(--accent)}
+.modal-foot{padding:12px 20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 
 /* Toast */
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:120;background:var(--fg);color:var(--surface);padding:10px 18px;border-radius:999px;font-size:14px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:140;background:var(--fg);color:var(--surface);padding:10px 18px;border-radius:999px;font-size:14px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 
-/* Print Header & Rules */
-.print-only{display:none}
-@media print{
-  body{background:#fff;color:#000;font-size:12pt}
-  header.bar,.stepper,.no-print,.modal-backdrop,.toast{display:none!important}
-  .print-only{display:block!important}
-  main{padding-block:0}
-  .panel{border:0;padding:0;box-shadow:none}
-  .kpi,.callout,.tbl{break-inside:avoid}
-  th,td{padding:6px 8px;font-size:11pt}
-  tr.muted-row{opacity:1}
-}
-@media (max-width:600px){
-  .opt-btn{flex:1 1 calc(50% - 8px);justify-content:center}
-  header.bar .wrap{padding-block:8px}
-}
+/* ===== Task stage (fixed look, not themed, hardened for iPad Safari) ===== */
+#stage{position:fixed;inset:0;z-index:100;background:var(--stage);color:var(--stage-ink);font-family:var(--font-body);display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:clamp(12px,3vh,32px);
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
+  overscroll-behavior:none;touch-action:none;cursor:default}
+#stage.nocursor{cursor:none}
+.st-text{max-width:min(760px,90vw);display:grid;gap:18px;text-align:center;font-size:clamp(18px,2.4vw,26px);line-height:1.75}
+.st-text .big{font-size:clamp(24px,3.4vw,36px);font-weight:600}
+.st-text .keys{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
+.st-text kbd{display:inline-block;min-width:48px;padding:4px 12px;border:2px solid var(--stage-ink);border-radius:8px;font-family:var(--font-mono);font-weight:500}
+.st-text .go{font-size:clamp(15px,1.8vw,19px);color:var(--stage-dim)}
+.st-btn{font:inherit;font-size:clamp(16px,2vw,20px);font-weight:600;padding:12px 28px;border-radius:10px;border:2px solid var(--stage-ink);background:transparent;color:var(--stage-ink);cursor:pointer;justify-self:center;touch-action:manipulation}
+.fix{position:relative;width:40px;height:40px}
+.fix::before,.fix::after{content:"";position:absolute;background:var(--stage-ink)}
+.fix::before{left:18px;top:0;width:4px;height:40px}.fix::after{top:18px;left:0;height:4px;width:40px}
+.stims{display:flex;gap:min(16vw,220px);align-items:center;justify-content:center}
+.stim{border:0;background:transparent;padding:18px;border-radius:14px;cursor:pointer;outline:6px solid transparent;outline-offset:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.stim.chosen{outline-color:#ffeb3b}
+.stim.dim{opacity:.25}
+.shape{width:min(28vw,220px);aspect-ratio:1;display:block;max-width:100%}
+.shape.rect{border-radius:6px;border:4px solid #fff}
+.shape.circle{border-radius:50%;border:4px solid #fff}
+.shape.diamond{transform:rotate(45deg) scale(.74);border:5px solid #fff}
+/* feedback sits in its own reserved row under the stimuli, so it never overlaps them and the stimuli never move */
+.fb{position:static;height:120px;text-align:center;display:grid;gap:4px;align-content:start}
+#stage .fb[hidden]{display:grid!important;visibility:hidden}
+.fb .msg{font-size:clamp(28px,4vw,46px);font-weight:700}
+.fb .msg.win{color:var(--win)}.fb .msg.lose{color:var(--lose)}.fb .msg.slow{color:var(--stage-dim)}
+.fb .tot{font-size:clamp(14px,1.6vw,18px);color:var(--stage-dim);font-family:var(--font-mono)}
+.corner{position:fixed;top:0;left:0;width:72px;height:72px;z-index:3;touch-action:manipulation}
+.pause-note{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;font-size:13px;color:var(--stage-dim)}
+.overlay{position:fixed;inset:0;z-index:4;background:rgba(40,40,40,.92);display:flex;align-items:center;justify-content:center}
+@media (max-width:560px){.stims{gap:6vw}.shape{width:36vw}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 
-<header class="bar no-print">
-  <div class="wrap">
-    <div class="brand">
-      <b>ASSIST V3.1</b>
-      <span>WHO · ฉบับภาษาไทย</span>
-    </div>
-    <div class="hdr-right">
-      <nav class="tabs" role="tablist" aria-label="เมนูหลัก">
-        <button role="tab" id="tab-assess" type="button" aria-selected="true">ประเมินใหม่</button>
-        <button role="tab" id="tab-records" type="button" aria-selected="false">ข้อมูลที่เก็บ <span id="records-count" class="badge-cnt">0</span></button>
-      </nav>
-      <button type="button" class="btn soft small" id="btn-open-cards">บัตรคำตอบผู้รับบริการ</button>
-      <button type="button" class="btn small" id="btn-theme" title="สลับโหมดสี" aria-label="สลับโหมดสีสว่าง/มืด">โหมดสี</button>
-    </div>
+<header class="bar"><div class="wrap">
+  <div class="brand"><b>PRLT</b><span id="appver"></span></div>
+  <div class="hdr-right">
+    <span id="store-status" class="status"><i></i>กำลังตรวจสอบ…</span>
+    <nav class="tabs" role="tablist">
+      <button role="tab" id="tab-setup" type="button" aria-selected="true">เริ่มทดสอบ</button>
+      <button role="tab" id="tab-data" type="button" aria-selected="false">ข้อมูลที่เก็บ <span id="pending-badge" class="badge-cnt" hidden>0</span></button>
+      <button role="tab" id="tab-settings" type="button" aria-selected="false">ตั้งค่า Sheets</button>
+    </nav>
   </div>
-</header>
+</div></header>
 
 <main class="wrap">
-  <!-- VIEW 1: ASSESSMENT WIZARD -->
-  <section id="view-assess" style="display:grid;gap:16px">
-    <div class="no-print" style="display:grid;gap:4px">
-      <h1>แบบคัดกรองประสบการณ์การดื่มสุรา สูบบุหรี่ และใช้สารเสพติด (ASSIST V3.1)</h1>
-      <p class="lead">เครื่องมือคัดกรองมาตรฐานขององค์การอนามัยโลก ฉบับแปลภาษาไทย (แผนงาน ผรส., พ.ศ. 2554) พร้อมระบบข้ามข้ออัตโนมัติ คำนวณคะแนนรายสาร และประเมินเกณฑ์คัดกรอง PRLT</p>
-    </div>
+<section id="view-setup" style="display:grid;gap:20px">
+  <div style="display:grid;gap:6px">
+    <h1>Probabilistic Reversal Learning Task</h1>
+    <p class="lead">ฉบับเว็บสำหรับงานวิจัย (อ้างอิง PsychoPy v8 และ Protocol v2.2): 160 trials, reward 80/20, fixed reversals หลัง trial 55, 70, 90, 105, 125 (Waltmann et al., 2022) พร้อมบันทึกเข้า Google Sheets และรองรับออฟไลน์เต็มรูปแบบ</p>
+  </div>
 
-    <div id="stepper" class="stepper no-print" aria-label="ขั้นตอนการประเมิน"></div>
-
-    <div id="step-container" class="panel"></div>
-  </section>
-
-  <!-- VIEW 2: SAVED RECORDS -->
-  <section id="view-records" hidden style="display:grid;gap:16px">
+  <div class="panel">
     <div class="row-between">
-      <div style="display:grid;gap:4px">
-        <h1>ข้อมูลที่บันทึกไว้</h1>
-        <p class="lead">บันทึกในเบราว์เซอร์ของเครื่องนี้เท่านั้น (<code>localStorage</code>) พร้อมส่งออกเป็นไฟล์ CSV (UTF-8 BOM) สำหรับเปิดใน Excel หรือวิเคราะห์ต่อ</p>
-      </div>
-      <div class="row">
-        <button type="button" class="btn small" id="btn-export-all-csv">ส่งออก CSV ทั้งหมด</button>
-        <button type="button" class="btn small" id="btn-export-json">สำรอง JSON</button>
-        <button type="button" class="btn danger small" id="btn-clear-all">ล้างข้อมูลทั้งหมด</button>
-      </div>
+      <h2>ข้อมูลผู้เข้าร่วม</h2>
+      <span id="setup-sync-hint" class="hint"></span>
     </div>
+    <form id="setup" class="grid" novalidate>
+      <label class="f">Participant ID
+        <input id="f-pid" required placeholder="HC001" autocomplete="off" pattern="[A-Za-z0-9_-]{2,20}">
+      </label>
+      <label class="f">Group
+        <select id="f-group"><option value="HC">HC</option><option value="AUD">AUD</option></select>
+      </label>
+      <label class="f">Session
+        <select id="f-session"><option value="1">S1 (test)</option><option value="2">S2 (retest)</option></select>
+      </label>
+      <label class="f">Version
+        <select id="f-version"><option value="1">V1 · สี่เหลี่ยม ฟ้า/ส้ม</option><option value="2">V2 · ข้าวหลามตัด เขียวน้ำทะเล/ชมพู</option></select>
+      </label>
+      <label class="f">Age (years)
+        <input id="f-age" type="number" min="18" max="99" inputmode="numeric">
+      </label>
+      <label class="f">Sex
+        <select id="f-sex"><option value="M">M</option><option value="F">F</option></select>
+      </label>
+      <label class="f">Handedness
+        <select id="f-hand"><option value="R">R · ขวา</option><option value="L">L · ซ้าย</option><option value="A">A · ทั้งสองข้าง</option></select>
+      </label>
+    </form>
+    <div id="guard-box" hidden></div>
+    <p class="hint">Counterbalance: ครึ่งหนึ่งของผู้เข้าร่วมเริ่ม S1 ด้วย V1 อีกครึ่งเริ่มด้วย V2 และ S2 ใช้ version ตรงข้ามกับ S1 เสมอ · ใช้ coded ID เท่านั้น (เช่น <code>HC001</code>) ห้ามกรอกชื่อหรือ HN ตาม PDPA</p>
+    <label class="check"><input type="checkbox" id="f-test"><span><b>โหมดทดลองระบบ</b> 20 trials, reversal หลัง trial 8 และ 14 ข้อมูลถูกติดป้าย <code>test</code> และแยกเก็บในชีต <code>PRLT_Test_*</code></span></label>
+    <div class="row">
+      <button class="btn primary" id="btn-start" type="button">เริ่มการทดสอบ</button>
+      <span id="setup-err" class="err" role="alert"></span>
+    </div>
+  </div>
 
-    <div class="panel">
-      <div class="row-between">
-        <input type="search" id="search-records" placeholder="ค้นหารหัสผู้รับบริการ, ผู้สัมภาษณ์, หน่วยบริการ, วันที่…" style="max-width:420px">
-        <span id="records-summary-lbl" class="hint"></span>
-      </div>
-      <div class="tbl">
-        <table>
-          <thead>
-            <tr>
-              <th>รหัสผู้รับบริการ</th>
-              <th>วันที่สัมภาษณ์</th>
-              <th class="num">เคยใช้ (สาร)</th>
-              <th class="num">สูงสุด (ไม่รวมยาสูบ)</th>
-              <th>เกณฑ์ PRLT (&lt; 4)</th>
-              <th>ความเสี่ยงสูงสุด</th>
-              <th>ฉีดยา (Q8)</th>
-              <th>จัดการ</th>
-            </tr>
-          </thead>
-          <tbody id="records-tbody"></tbody>
-        </table>
+  <div class="panel">
+    <h2>โครงสร้าง task</h2>
+    <div class="sched">
+      <div class="sched-bar" id="sched-bar"></div>
+      <div class="sched-axis" id="sched-axis"></div>
+    </div>
+    <dl class="kv">
+      <div><dt>Trials</dt><dd>10 practice + 160</dd></div>
+      <div><dt>Reward</dt><dd>80% / 20%</dd></div>
+      <div><dt>Timing (ms)</dt><dd>500 · ≤2500 · 1200 · 500</dd></div>
+      <div><dt>Keys</dt><dd>F = ซ้าย · J = ขวา · แตะ</dd></div>
+      <div><dt>Points</dt><dd>+10 / 0</dd></div>
+      <div><dt>Bonus</dt><dd>0.05 ฿/แต้ม · ≤100 ฿</dd></div>
+    </dl>
+    <p class="hint">Timing = fixation · response window · feedback · ITI ระหว่างทำ task กด <kbd>Esc</kbd> หรือแตะมุมซ้ายบน 3 ครั้ง เพื่อหยุดหลังจบรอบนั้น RT วัดจาก double-rAF onset หลังรูปปรากฏจริงบนจอด้วย <code>performance.now()</code> ปุ่มอ่านจากตำแหน่งแป้น (<code>KeyF</code>/<code>KeyJ</code>) จึงใช้ได้แม้คีย์บอร์ดเป็นภาษาไทย</p>
+  </div>
+</section>
+
+<section id="view-data" hidden style="display:grid;gap:20px">
+  <div style="display:grid;gap:6px">
+    <h1>ข้อมูลที่เก็บ</h1>
+    <p class="lead" id="data-lead">ข้อมูลถูกเก็บในเครื่องด้วย IndexedDB ทันทีและซิงค์เข้า Google Sheets อัตโนมัติ มีไฟล์ trial-level CSV (เข้ากันได้กับ PsychoPy v8.1) และ summary CSV ตาม CRF-03</p>
+  </div>
+  <div class="panel">
+    <div class="row-between">
+      <h2>Sessions</h2>
+      <div class="row">
+        <button class="btn small" id="btn-refresh" type="button">รีเฟรช</button>
+        <button class="btn small soft" id="btn-sync-pending" type="button">ซิงค์ที่ค้างทั้งหมด</button>
+        <button class="btn small" id="btn-pull-sheets" type="button">ดึงจาก Sheets</button>
+        <button class="btn small" id="btn-all-trials" type="button">ดาวน์โหลด trials ทั้งหมด</button>
+        <button class="btn small" id="btn-all-summary" type="button">ดาวน์โหลด summary ทั้งหมด</button>
+        <button class="btn small" id="btn-export-json" type="button">สำรอง JSON</button>
+        <button class="btn small" id="btn-import-json" type="button">นำเข้า JSON</button>
+        <input type="file" id="file-import-json" accept=".json,application/json" hidden>
       </div>
     </div>
-  </section>
+    <div class="row-between">
+      <input type="search" id="search-sess" placeholder="ค้นหา Participant ID หรือ Session ID…" style="max-width:340px">
+      <label class="check" style="font-size:13px"><input type="checkbox" id="chk-hide-test"><span>ซ่อนโหมดทดลองระบบ (<code>test</code>)</span></label>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Session ID</th><th>สถานะ</th><th>Sync</th><th>Group</th><th>S/V</th><th>Valid/Trials</th><th>Acc</th><th>Points</th><th>อัปเดต</th><th>จัดการ</th></tr></thead>
+      <tbody id="sess-body"><tr><td colspan="10" class="empty">กำลังโหลด…</td></tr></tbody>
+    </table></div>
+    <p class="hint" id="data-msg"></p>
+  </div>
+  <div class="panel">
+    <h2>นิยาม behavioral columns (Protocol v2.2 &amp; PsychoPy v8.1)</h2>
+    <p class="hint"><code>stay</code> = เลือก stimulus เดียวกับ trial ก่อนหน้าที่ตอบ · <code>win_stay</code>/<code>lose_stay</code> = stay แยกตามผลของ trial ก่อน · <code>consec_loss</code> = จำนวน loss ติดกันจนถึง trial ก่อน · <code>persev_opportunity</code> = 2 trial ที่ตอบล่าสุดไม่ได้แต้มทั้งคู่จากรูปเดียวกัน และรูปนั้นเป็นรูปที่ผิดใน trial ปัจจุบัน · <code>perseverate</code> = เลือกรูปนั้นซ้ำ (Waltmann et al., 2022) · <code>n_valid_trials</code> = จำนวน trial ที่ตอบและมี RT ≥ 150 ms · <code>above_chance</code> = binomial one-sided p &lt; .05 · <code>valid_session</code> = valid ≥ 120 และ above_chance = 1 · <code>delta_rt_ms</code> = RT หลังชนะ − RT หลังแพ้ · <code>reversal_detection_mean</code> = จำนวนรอบเฉลี่ยหลัง reversal จนเปลี่ยนรูปครั้งแรก (ภายใน 10 รอบ) · คอลัมน์ <code>choice_num</code>, <code>outcome</code>, <code>missed</code>, <code>rt</code> (วินาที), <code>reversal_this_trial</code> เข้ากันได้กับไฟล์ PsychoPy v8.1</p>
+  </div>
+</section>
+
+<section id="view-settings" hidden style="display:grid;gap:20px">
+  <div style="display:grid;gap:6px">
+    <h1>ตั้งค่าการเชื่อมต่อ Google Sheets</h1>
+    <p class="lead">เชื่อมต่อผ่าน Google Apps Script Web App API ของผู้วิจัยเอง เพื่อบันทึกข้อมูลงานวิจัยลง Google Sheets โดยตรงและปลอดภัยตาม PDPA</p>
+  </div>
+
+  <div class="panel">
+    <h2>Google Apps Script Web App</h2>
+    <div style="display:grid;gap:14px">
+      <label class="f">Web App URL (ลงท้ายด้วย /exec)
+        <input id="cfg-gas-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">
+      </label>
+      <label class="f">API Secret Token
+        <div class="row" style="flex-wrap:nowrap">
+          <input id="cfg-gas-token" type="password" placeholder="วาง API Secret Token จากเมนู PRLT Research ใน Google Sheets" autocomplete="off" style="flex:1">
+          <button class="btn small" id="btn-toggle-token" type="button">แสดง</button>
+        </div>
+      </label>
+      <label class="check"><input type="checkbox" id="cfg-gas-autosync" checked><span>ซิงค์ข้อมูลอัตโนมัติระหว่างทำทุก 20 trials, เมื่อจบ session และเมื่อกลับมาออนไลน์</span></label>
+    </div>
+    <div class="row">
+      <button class="btn primary" id="btn-save-gas" type="button">บันทึกการตั้งค่า</button>
+      <button class="btn" id="btn-ping-gas" type="button">ทดสอบการเชื่อมต่อ (Ping)</button>
+      <button class="btn small" id="btn-clear-gas" type="button">ล้างการตั้งค่า</button>
+    </div>
+    <div id="gas-test-msg" class="callout" hidden></div>
+  </div>
+
+  <div class="panel">
+    <h2>สถานะที่เก็บข้อมูลในเครื่อง (IndexedDB)</h2>
+    <dl class="kv">
+      <div><dt>Sessions ในเครื่อง</dt><dd id="stat-local-count">0</dd></div>
+      <div><dt>รอซิงค์เข้า Sheets</dt><dd id="stat-pending-count">0</dd></div>
+      <div><dt>สถานะเครือข่าย</dt><dd id="stat-network">-</dd></div>
+      <div><dt>App Version</dt><dd id="stat-appver">-</dd></div>
+    </dl>
+  </div>
+
+  <div class="panel">
+    <h2>ขั้นตอนติดตั้ง Google Apps Script (สรุป 4 ขั้น)</h2>
+    <ol style="margin:0;padding-left:20px;display:grid;gap:6px;font-size:14px">
+      <li>สร้าง Google Sheet ใหม่ แล้วไปที่เมนู <b>Extensions → Apps Script</b> วางโค้ดจากไฟล์ <code>google_apps_script/Code.gs</code></li>
+      <li>รีโหลดหน้า Google Sheet แล้วกดเมนู <b>PRLT Research → สร้าง/ตรวจสอบชีตทั้งหมด</b> และ <b>สร้าง/ตั้งค่า API Secret Token ใหม่</b></li>
+      <li>กด <b>Deploy → New deployment → Web app</b> ตั้งค่า Execute as: <b>Me</b> และ Who has access: <b>Anyone</b> แล้วคัดลอก URL (<code>/exec</code>)</li>
+      <li>นำ URL และ Token มากรอกในหน้านี้ กด <b>บันทึกการตั้งค่า</b> และ <b>ทดสอบการเชื่อมต่อ (Ping)</b> แล้วลองรัน <b>โหมดทดลองระบบ</b> 1 ครั้ง</li>
+    </ol>
+    <p class="hint">ดูคู่มือฉบับเต็มและคำแนะนำ PDPA ได้ที่ไฟล์ <code>google_apps_script/SETUP_GUIDE.md</code></p>
+  </div>
+</section>
 </main>
 
-<!-- MODAL: PATIENT RESPONSE CARDS (APPENDIX B) -->
-<div id="cards-modal" class="modal-backdrop no-print" hidden role="dialog" aria-modal="true" aria-labelledby="cards-modal-title">
-  <div class="modal-card" id="cards-dialog">
+<!-- CRF-03 SUMMARY MODAL -->
+<div id="crf-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="crf-modal-title">
+  <div class="modal-card">
     <div class="modal-head">
       <div>
-        <h2 id="cards-modal-title">บัตรคำตอบของผู้รับบริการ แบบคัดกรอง ASSIST V3.1</h2>
-        <div class="hint">ภาคผนวก B — แสดงหน้านี้ให้ผู้รับบริการดูประกอบการสัมภาษณ์</div>
+        <h2 id="crf-modal-title">สรุปผลสำหรับกรอกแบบบันทึก CRF-03</h2>
+        <div class="hint" id="crf-modal-sub"></div>
       </div>
-      <button type="button" class="btn small" id="btn-close-cards" aria-label="ปิดบัตรคำตอบ">ปิด (Esc)</button>
+      <button type="button" class="btn small" id="btn-close-crf">ปิด (Esc)</button>
     </div>
-    <div class="modal-tabs" role="tablist">
-      <button type="button" class="btn small" id="ctab-sub" aria-selected="true">1. รายการสารเสพติด (a–j)</button>
-      <button type="button" class="btn small" id="ctab-3m" aria-selected="false">2. ความถี่ในช่วง 3 เดือน (ข้อ 2–5)</button>
-      <button type="button" class="btn small" id="ctab-life" aria-selected="false">3. ช่วงชีวิต (ข้อ 6–8)</button>
-    </div>
-    <div class="modal-body" id="cards-body"></div>
+    <div class="modal-body" id="crf-modal-body"></div>
     <div class="modal-foot">
-      <button type="button" class="btn primary small" id="btn-close-cards-foot">กลับไปหน้าสัมภาษณ์</button>
+      <button type="button" class="btn soft small" id="btn-copy-crf">คัดลอกสรุปสำหรับกรอก CRF-03</button>
+      <button type="button" class="btn primary small" id="btn-close-crf-foot">ปิดหน้าต่าง</button>
     </div>
   </div>
 </div>
 
-<div id="toast" class="toast no-print" hidden role="status" aria-live="polite"></div>
+<div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
+
+<div id="stage" hidden>
+  <div class="corner" id="corner"></div>
+  <div id="st-content"></div>
+  <div class="fb" id="st-fb" hidden><div class="msg" id="fb-msg"></div><div class="tot" id="fb-tot"></div></div>
+  <div class="pause-note" id="pause-note" hidden>จะหยุดหลังจบรอบนี้</div>
+</div>
 
 <script>
 // === CORE LOGIC START ===
-const SUBSTANCES = [
-  { id: 'a', name: 'ผลิตภัณฑ์ยาสูบ', examples: 'บุหรี่ ยาเส้นแบบเคี้ยว ซิการ์ ฯลฯ', skipQ5: true, cutoffs: [3, 26] },
-  { id: 'b', name: 'เครื่องดื่มแอลกอฮอล์', examples: 'สุรา เบียร์ ไวน์', skipQ5: false, cutoffs: [10, 26] },
-  { id: 'c', name: 'กัญชา', examples: 'กัญชาแห้ง ยางกัญชา น้ำกัญชา ฯลฯ', skipQ5: false, cutoffs: [3, 26] },
-  { id: 'd', name: 'โคเคน', examples: 'โค้ก แคร็ก ฯลฯ', skipQ5: false, cutoffs: [3, 26] },
-  { id: 'e', name: 'ยากระตุ้นประสาทกลุ่มแอมเฟตามีน', examples: 'ยาบ้า ยาอี ไอซ์ สปีด ยาลดความอ้วน ฯลฯ', skipQ5: false, cutoffs: [3, 26] },
-  { id: 'f', name: 'สารระเหย', examples: 'กาว ทินเนอร์ เบนซิน ไนตรัส ฯลฯ', skipQ5: false, cutoffs: [3, 26] },
-  { id: 'g', name: 'ยากล่อมประสาทหรือยานอนหลับ', examples: 'วาเลี่ยม โรฮิปนอล ดอมิกุม มาโน โซแลม ฯลฯ', skipQ5: false, cutoffs: [3, 26] },
-  { id: 'h', name: 'ยาหลอนประสาท', examples: 'แอลเอสดี แอซิด เห็ดเมา พีซีพี ยาเค ฯลฯ', skipQ5: false, cutoffs: [3, 26] },
-  { id: 'i', name: 'สารกลุ่มฝิ่น', examples: 'ฝิ่น เฮโรอีน มอร์ฟีน เมทาโดน บูพรีนอฟิน โคเดอีน ฯลฯ', skipQ5: false, cutoffs: [3, 26] },
-  { id: 'j', name: 'สารเสพติดอื่น ๆ', examples: 'ระบุชื่อสาร เช่น กระท่อม ฯลฯ', isOther: true, skipQ5: false, cutoffs: [3, 26] }
+const CFG = {
+  APP_VERSION: 'PRLT-v9.4-web',
+  ANTICIPATORY_MS: 150,
+  N_TRIALS: 160,
+  REVERSALS: [55, 70, 90, 105, 125],      // reversal AFTER these trials
+  TEST_N: 20, TEST_REVERSALS: [8, 14],
+  N_PRACTICE: 10,
+  P_HIGH: 0.80,
+  POINTS_WIN: 10, POINTS_LOSS: 0,
+  BAHT_PER_POINT: 0.05, MAX_BONUS: 100,
+  FIX_MS: 500, RESP_MS: 2500, FB_MS: 1200, ITI_MS: 500,
+  SAVE_EVERY: 20,
+};
+
+const STIM_SETS = {
+  '1': { shape: 'rect',    left: 'rgb(153,178,242)', right: 'rgb(249,204,140)' },
+  '2': { shape: 'diamond', left: 'rgb(89,198,198)',  right: 'rgb(236,115,198)' },
+  'P': { shape: 'circle',  left: 'rgb(160,214,140)', right: 'rgb(196,160,226)' },
+};
+
+const TRIAL_COLS = [
+  'session_id','participant_id','group','session','version','age','sex','handedness','mode',
+  'phase','trial','odd_even','reversal_num','trials_since_rev','post_reversal_5','high_side',
+  'choice_side','choice_stim','correct','reward','points','total_points','rt_ms','rt_anticipatory',
+  'response_device','reversal_triggered','prev_outcome','prev_prev_outcome','prev_feedback_win',
+  'stay','win_stay','lose_stay','consec_loss','persev_opportunity','perseverate','choice_num',
+  'outcome','missed','rt','reversal_this_trial','timestamp','app_version','seed'
 ];
 
-const Q2_OPTS = [
-  { v: 0, l: 'ไม่เคย' },
-  { v: 2, l: '1-2 ครั้ง' },
-  { v: 3, l: 'ทุกเดือน' },
-  { v: 4, l: 'ทุกสัปดาห์' },
-  { v: 6, l: 'เกือบทุกวัน' }
+const SUMMARY_COLS = [
+  'session_id','status','participant_id','group','session','version','age','sex','handedness','mode',
+  'n_trials','n_missed','n_valid_trials','n_anticipatory','pct_anticipatory','visibility_lost','break_sec',
+  'accuracy','binomial_p','above_chance','valid_session','stay_overall','win_stay','lose_stay','lose_shift',
+  'perseveration','n_perseveration_trials','post_reversal_acc','reversal_detection_mean','actual_reward_rate',
+  'rt_mean_ms','rt_median_ms','rt_median_sec','rt_after_win_ms','rt_after_loss_ms','delta_rt_ms',
+  'acc_odd','acc_even','winstay_odd','winstay_even','total_points','bonus_baht',
+  'acc_phase1','acc_phase2','acc_phase3','acc_phase4','acc_phase5','acc_phase6',
+  'start_high','seed','app_version','screen','started_at','updated_at','synced_at'
 ];
 
-// Official WHO ASSIST V3.1 Q3 weights across all substances a-j
-const Q3_OPTS = [
-  { v: 0, l: 'ไม่เคย' },
-  { v: 3, l: '1-2 ครั้ง' },
-  { v: 4, l: 'ทุกเดือน' },
-  { v: 5, l: 'ทุกสัปดาห์' },
-  { v: 6, l: 'เกือบทุกวัน' }
-];
-
-const Q4_OPTS = [
-  { v: 0, l: 'ไม่เคย' },
-  { v: 4, l: '1-2 ครั้ง' },
-  { v: 5, l: 'ทุกเดือน' },
-  { v: 6, l: 'ทุกสัปดาห์' },
-  { v: 7, l: 'เกือบทุกวัน' }
-];
-
-const Q5_OPTS = [
-  { v: 0, l: 'ไม่เคย' },
-  { v: 5, l: '1-2 ครั้ง' },
-  { v: 6, l: 'ทุกเดือน' },
-  { v: 7, l: 'ทุกสัปดาห์' },
-  { v: 8, l: 'เกือบทุกวัน' }
-];
-
-const Q67_OPTS = [
-  { v: 0, l: 'ไม่เคย' },
-  { v: 6, l: 'เคย, ภายใน 3 เดือนนี้' },
-  { v: 3, l: 'เคย, ก่อน 3 เดือนนี้' }
-];
-
-const Q8_OPTS = [
-  { v: 'never', l: 'ไม่เคย' },
-  { v: 'recent_3m', l: 'เคย, ภายใน 3 เดือนนี้' },
-  { v: 'prior_3m', l: 'เคย, ก่อน 3 เดือนนี้' }
-];
-
-const Q8_PATTERNS = [
-  {
-    v: 'lte4',
-    l: 'โดยเฉลี่ย 4 วันหรือน้อยกว่านั้นต่อเดือน ภายใน 3 เดือนที่ผ่านมา',
-    rec: 'ให้การบำบัดแบบสั้น และให้บัตร “ความเสี่ยงที่เกิดจากการใช้สารเสพติดแบบฉีด”'
-  },
-  {
-    v: 'gt4',
-    l: 'โดยเฉลี่ยมากกว่า 4 วันต่อเดือน ภายใน 3 เดือนที่ผ่านมา',
-    rec: 'ประเมินเพิ่มเติมและให้การบำบัดรักษาแบบเข้มข้นมากขึ้น'
-  }
-];
-
-function createEmptyMap(defaultVal) {
-  const m = {};
-  for (let i = 0; i < SUBSTANCES.length; i++) {
-    m[SUBSTANCES[i].id] = defaultVal;
-  }
-  return m;
-}
-
-function createEmptyState(todayIso) {
-  return {
-    meta: {
-      participant_id: '',
-      interview_date: todayIso || '',
-      interviewer: '',
-      facility: '',
-      prlt_mode: true
-    },
-    q1: createEmptyMap(null),
-    q2: createEmptyMap(null),
-    q3: createEmptyMap(null),
-    q4: createEmptyMap(null),
-    q5: createEmptyMap(null),
-    q6: createEmptyMap(null),
-    q7: createEmptyMap(null),
-    q8: null,
-    q8_pattern: null,
-    other_name: ''
+function mulberry32(a) {
+  return () => {
+    a |= 0;
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
 
-function getEligibleSubstances(state) {
-  const ever = [];
-  const recent = [];
-  const recentNonTobacco = [];
-  for (let i = 0; i < SUBSTANCES.length; i++) {
-    const sub = SUBSTANCES[i];
-    if (state.q1[sub.id] === 1) {
-      ever.push(sub.id);
-      if (Number(state.q2[sub.id]) > 0) {
-        recent.push(sub.id);
-        if (!sub.skipQ5) {
-          recentNonTobacco.push(sub.id);
-        }
-      }
+function addIndices(rows) {
+  let prevChoice = null, prevOut = null, prevPrevOut = null, consec = 0, last2 = [];
+  for (const r of rows) {
+    // v8.1-compatible columns
+    r.choice_num = r.choice_side === 'left' ? 0 : r.choice_side === 'right' ? 1 : '';
+    r.outcome = r.reward;
+    r.missed = r.choice_side === 'none' ? 1 : 0;
+    r.rt = r.rt_ms === '' ? '' : Math.round(r.rt_ms) / 1000;
+    r.reversal_this_trial = r.reversal_triggered;
+    // Perseveration (Waltmann et al., 2022): last two answered trials were both losses on the same card,
+    // and that card is the wrong one on the current trial
+    const opp = last2.length === 2 && last2[0].reward === 0 && last2[1].reward === 0 && last2[0].side === last2[1].side && last2[1].side !== r.high_side;
+    r.persev_opportunity = opp ? 1 : 0;
+    r.prev_outcome = prevOut === null ? '' : prevOut;
+    r.prev_prev_outcome = prevPrevOut === null ? '' : prevPrevOut;
+    r.prev_feedback_win = prevOut === null ? '' : (prevOut === 'win' ? 1 : 0);
+    r.consec_loss = consec;
+    const valid = r.choice_stim !== '';
+    r.stay = (valid && prevChoice !== null) ? (r.choice_stim === prevChoice ? 1 : 0) : '';
+    r.win_stay = (r.stay !== '' && prevOut === 'win') ? r.stay : '';
+    r.lose_stay = (r.stay !== '' && prevOut === 'loss') ? r.stay : '';
+    r.perseverate = (opp && valid) ? (r.choice_side === last2[1].side ? 1 : 0) : '';
+    if (valid) {
+      last2 = [...last2, { side: r.choice_side, reward: r.reward }].slice(-2);
+      prevChoice = r.choice_stim;
+      prevPrevOut = prevOut;
+      prevOut = r.reward === 1 ? 'win' : 'loss';
+      consec = r.reward === 1 ? 0 : consec + 1;
     }
   }
-  return { ever, recent, recentNonTobacco };
+  return rows;
 }
 
-function getActiveSteps(state) {
-  const all = ['info', 'q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8', 'result'];
-  const allQ1Answered = SUBSTANCES.every(s => state.q1[s.id] === 0 || state.q1[s.id] === 1);
-  const { ever, recent, recentNonTobacco } = getEligibleSubstances(state);
+const mean = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : null;
+const median = a => {
+  if (!a.length) return null;
+  const s = [...a].sort((x, y) => x - y);
+  const m = s.length >> 1;
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+};
+const r3 = x => (x === null || x === undefined || x === '') ? '' : Math.round(x * 1000) / 1000;
+const r4 = x => (x === null || x === undefined || x === '') ? '' : Math.round(x * 10000) / 10000;
 
-  if (allQ1Answered && ever.length === 0) {
-    return ['info', 'q1', 'result'];
+function binomUpperP(k, n, p = 0.5) {
+  if (!Number.isFinite(n) || n <= 0) return null;
+  if (k <= 0) return 1;
+  if (k > n) return 0;
+  const logFact = new Array(n + 1);
+  logFact[0] = 0;
+  for (let i = 1; i <= n; i++) {
+    logFact[i] = logFact[i - 1] + Math.log(i);
   }
-  if (ever.length === 0) {
-    return all;
+  const logP = Math.log(p);
+  const logQ = Math.log(1 - p);
+  let sum = 0;
+  for (let i = k; i <= n; i++) {
+    const logProb = logFact[n] - logFact[i] - logFact[n - i] + i * logP + (n - i) * logQ;
+    sum += Math.exp(logProb);
   }
-  const allQ2Answered = ever.every(id => state.q2[id] !== null && state.q2[id] !== undefined);
-  if (allQ2Answered && recent.length === 0) {
-    return ['info', 'q1', 'q2', 'q6', 'q7', 'q8', 'result'];
-  }
-  if (recent.length > 0 && recentNonTobacco.length === 0) {
-    return ['info', 'q1', 'q2', 'q3', 'q4', 'q6', 'q7', 'q8', 'result'];
-  }
-  return all;
+  return Math.min(1, Math.max(0, sum));
 }
 
-function getRiskInfo(substanceId, score) {
-  const sub = SUBSTANCES.find(s => s.id === substanceId);
-  const [lowMax, modMax] = sub ? sub.cutoffs : [3, 26];
-  if (score <= lowMax) {
-    return { level: 'low', labelTh: 'ความเสี่ยงต่ำ', interventionTh: 'ไม่ต้องให้การบำบัด' };
-  }
-  if (score <= modMax) {
-    return { level: 'moderate', labelTh: 'ความเสี่ยงปานกลาง', interventionTh: 'ให้การบำบัดแบบสั้น' };
-  }
-  return { level: 'high', labelTh: 'ความเสี่ยงสูง', interventionTh: 'ให้การบำบัดที่เข้มข้นมากขึ้น' };
-}
-
-function getSubstanceDisplayName(sub, otherName) {
-  if (sub.isOther && otherName && String(otherName).trim()) {
-    return sub.name + ' (' + String(otherName).trim() + ')';
-  }
-  return sub.name;
-}
-
-function computeScores(state) {
-  const perSubstance = {};
-  let everCount = 0;
-  let recentCount = 0;
-  let maxScoreAll = 0;
-  let maxScoreExclTobacco = 0;
-  const riskOrder = { low: 0, moderate: 1, high: 2 };
-  let highestRisk = 'low';
-
-  for (let i = 0; i < SUBSTANCES.length; i++) {
-    const sub = SUBSTANCES[i];
-    const id = sub.id;
-    const usedEver = state.q1[id] === 1;
-    let eff;
-    let score = 0;
-    let usedRecent = false;
-
-    if (!usedEver) {
-      eff = { q1: state.q1[id] === 0 ? 0 : null, q2: 0, q3: 0, q4: 0, q5: sub.skipQ5 ? null : 0, q6: 0, q7: 0 };
-    } else {
-      everCount++;
-      const e2 = Number(state.q2[id]) || 0;
-      usedRecent = e2 > 0;
-      if (usedRecent) recentCount++;
-      const e3 = usedRecent ? (Number(state.q3[id]) || 0) : 0;
-      const e4 = usedRecent ? (Number(state.q4[id]) || 0) : 0;
-      const e5 = sub.skipQ5 ? null : (usedRecent ? (Number(state.q5[id]) || 0) : 0);
-      const e6 = Number(state.q6[id]) || 0;
-      const e7 = Number(state.q7[id]) || 0;
-      score = e2 + e3 + e4 + (e5 || 0) + e6 + e7;
-      eff = { q1: 1, q2: e2, q3: e3, q4: e4, q5: e5, q6: e6, q7: e7 };
+function computeReversalDetection(mainRows, reversals) {
+  if (!Array.isArray(reversals) || !reversals.length || !mainRows.length) return null;
+  const detected = [];
+  for (let revIdx = 1; revIdx <= reversals.length; revIdx++) {
+    const before = mainRows.filter(r => r.reversal_num < revIdx && r.choice_stim !== '');
+    if (!before.length) continue;
+    const preSide = before[before.length - 1].choice_side;
+    const firstSwitch = mainRows.find(
+      r => r.reversal_num === revIdx && r.trials_since_rev <= 10 && r.choice_stim !== '' && r.choice_side !== preSide
+    );
+    if (firstSwitch) {
+      detected.push(firstSwitch.trials_since_rev);
     }
-
-    const risk = getRiskInfo(id, score);
-    if (riskOrder[risk.level] > riskOrder[highestRisk]) {
-      highestRisk = risk.level;
-    }
-    if (score > maxScoreAll) maxScoreAll = score;
-    if (id !== 'a' && score > maxScoreExclTobacco) maxScoreExclTobacco = score;
-
-    perSubstance[id] = {
-      id,
-      name: getSubstanceDisplayName(sub, state.other_name),
-      baseName: sub.name,
-      examples: sub.examples,
-      skipQ5: sub.skipQ5,
-      usedEver,
-      usedRecent,
-      eff,
-      score,
-      maxPossible: sub.skipQ5 ? 31 : 39,
-      risk
-    };
   }
+  return mean(detected);
+}
 
-  const maxSubstancesAll = maxScoreAll > 0
-    ? SUBSTANCES.filter(s => perSubstance[s.id].score === maxScoreAll).map(s => perSubstance[s.id].name)
-    : [];
-  const maxSubstancesExclTobacco = maxScoreExclTobacco > 0
-    ? SUBSTANCES.filter(s => s.id !== 'a' && perSubstance[s.id].score === maxScoreExclTobacco).map(s => perSubstance[s.id].name)
-    : [];
+function summarize(meta, rows, status = '', syncMeta = null) {
+  const main = rows.filter(r => r.phase === 'main');
+  const answered = main.filter(r => r.choice_stim !== '');
+  // Protocol 3.9.1: exclude missed AND anticipatory RT < 150 ms
+  const validClean = answered.filter(r => r.rt_anticipatory !== 1);
+  const nAnticipatory = answered.filter(r => r.rt_anticipatory === 1).length;
+  const correctCount = validClean.filter(r => r.correct === 1).length;
+  const binomP = binomUpperP(correctCount, validClean.length, 0.5);
+  const aboveChance = (binomP !== null && binomP < 0.05) ? 1 : 0;
+  const minValid = meta.mode === 'test' ? Math.ceil((meta.n_trials || CFG.TEST_N) * 0.75) : 120;
+  const validSession = (validClean.length >= minValid && aboveChance === 1) ? 1 : 0;
 
-  let injStatus = state.q8 || 'never';
-  if (everCount === 0) injStatus = 'never';
-  let injPattern = '';
-  let injRec = 'ไม่มีประวัติการใช้สารเสพติดโดยการฉีด';
-  if (injStatus === 'recent_3m') {
-    injPattern = state.q8_pattern || '';
-    const pObj = Q8_PATTERNS.find(p => p.v === injPattern);
-    injRec = pObj ? pObj.rec : 'กรุณาระบุรูปแบบความถี่การฉีดใน 3 เดือนที่ผ่านมา';
-  } else if (injStatus === 'prior_3m') {
-    injRec = 'เคยใช้สารเสพติดโดยการฉีดก่อนหน้า 3 เดือนที่ผ่านมา — แนะนำติดตามประเมินความเสี่ยงซ้ำ';
-  }
+  const stayVals = validClean.filter(r => r.stay !== '').map(r => r.stay);
+  const winStayVals = validClean.filter(r => r.win_stay !== '').map(r => r.win_stay);
+  const loseStayVals = validClean.filter(r => r.lose_stay !== '').map(r => r.lose_stay);
+  const persevVals = validClean.filter(r => r.perseverate !== '').map(r => r.perseverate);
 
-  return {
-    perSubstance,
-    everCount,
-    recentCount,
-    maxScoreAll,
-    maxSubstancesAll,
-    maxScoreExclTobacco,
-    maxSubstancesExclTobacco,
-    prltScreenPass: maxScoreExclTobacco < 4,
-    highestRisk,
-    injection: {
-      status: injStatus,
-      pattern: injPattern,
-      recommendation: injRec
-    }
+  const rtAll = validClean.map(r => r.rt_ms).filter(v => v !== '' && v !== null && v !== undefined);
+  const rtAfterWin = validClean.filter(r => r.prev_outcome === 'win' && r.rt_ms !== '').map(r => r.rt_ms);
+  const rtAfterLoss = validClean.filter(r => r.prev_outcome === 'loss' && r.rt_ms !== '').map(r => r.rt_ms);
+  const rtWinMean = mean(rtAfterWin);
+  const rtLossMean = mean(rtAfterLoss);
+  const rtMedMs = median(rtAll);
+
+  const totalPoints = main.length ? main[main.length - 1].total_points : 0;
+  const loseStayMean = mean(loseStayVals);
+
+  const s = {
+    session_id: meta.session_id || '',
+    status: status || '',
+    participant_id: meta.participant_id || '',
+    group: meta.group || '',
+    session: meta.session || '',
+    version: meta.version || '',
+    age: meta.age || '',
+    sex: meta.sex || '',
+    handedness: meta.handedness || '',
+    mode: meta.mode || '',
+    n_trials: main.length,
+    n_missed: main.length - answered.length,
+    n_valid_trials: validClean.length,
+    n_anticipatory: nAnticipatory,
+    pct_anticipatory: answered.length ? r3(nAnticipatory / answered.length) : '',
+    visibility_lost: meta.visibility_lost || 0,
+    break_sec: meta.break_sec !== undefined && meta.break_sec !== null ? meta.break_sec : '',
+    accuracy: r3(mean(validClean.map(r => r.correct))),
+    binomial_p: r4(binomP),
+    above_chance: validClean.length ? aboveChance : '',
+    valid_session: validClean.length ? validSession : 0,
+    stay_overall: r3(mean(stayVals)),
+    win_stay: r3(mean(winStayVals)),
+    lose_stay: r3(loseStayMean),
+    lose_shift: loseStayMean === null ? '' : r3(1 - loseStayMean),
+    perseveration: r3(mean(persevVals)),
+    n_perseveration_trials: persevVals.length,
+    post_reversal_acc: r3(mean(validClean.filter(r => r.post_reversal_5 === 1).map(r => r.correct))),
+    reversal_detection_mean: r3(computeReversalDetection(main, meta.reversals || [])),
+    actual_reward_rate: answered.length ? r3(mean(answered.map(r => r.reward))) : '',
+    rt_mean_ms: r3(mean(rtAll)),
+    rt_median_ms: r3(rtMedMs),
+    rt_median_sec: rtMedMs === null ? '' : r3(rtMedMs / 1000),
+    rt_after_win_ms: r3(rtWinMean),
+    rt_after_loss_ms: r3(rtLossMean),
+    delta_rt_ms: (rtWinMean !== null && rtLossMean !== null) ? r3(rtWinMean - rtLossMean) : '',
+    acc_odd: r3(mean(validClean.filter(r => r.odd_even === 'odd').map(r => r.correct))),
+    acc_even: r3(mean(validClean.filter(r => r.odd_even === 'even').map(r => r.correct))),
+    winstay_odd: r3(mean(validClean.filter(r => r.odd_even === 'odd' && r.win_stay !== '').map(r => r.win_stay))),
+    winstay_even: r3(mean(validClean.filter(r => r.odd_even === 'even' && r.win_stay !== '').map(r => r.win_stay))),
+    total_points: totalPoints,
+    bonus_baht: Math.min(CFG.MAX_BONUS, Math.round(totalPoints * CFG.BAHT_PER_POINT * 100) / 100),
+    acc_phase1: '', acc_phase2: '', acc_phase3: '', acc_phase4: '', acc_phase5: '', acc_phase6: '',
+    start_high: meta.start_high || '',
+    seed: meta.seed !== undefined ? meta.seed : '',
+    app_version: meta.app_version || CFG.APP_VERSION,
+    screen: meta.screen || '',
+    started_at: meta.started_at || '',
+    updated_at: meta.updated_at || '',
+    synced_at: syncMeta?.last_synced_at || ''
   };
+  const nPh = (meta.reversals || []).length + 1;
+  for (let p = 1; p <= Math.min(6, nPh); p++) {
+    s['acc_phase' + p] = r3(mean(validClean.filter(r => r.reversal_num === p - 1).map(r => r.correct)));
+  }
+  return s;
 }
 
-function escapeCsvCell(v) {
+const escCsv = v => {
   const s = v === null || v === undefined ? '' : String(v);
   return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+};
+function toCSV(rows, cols) {
+  return [cols.join(','), ...rows.map(r => cols.map(c => escCsv(r[c])).join(','))].join('\n');
 }
-
-function getCsvColumns() {
-  const cols = [
-    'record_id', 'saved_at', 'participant_id', 'interviewer', 'facility', 'interview_date',
-    'other_substance_name', 'ever_count', 'recent_count', 'max_score_all',
-    'max_score_excl_tobacco', 'max_substance_excl_tobacco', 'prlt_screen_pass',
-    'highest_risk', 'q8_injection', 'q8_pattern'
-  ];
-  for (let i = 0; i < SUBSTANCES.length; i++) {
-    const s = SUBSTANCES[i];
-    cols.push('q1_' + s.id, 'q2_' + s.id, 'q3_' + s.id, 'q4_' + s.id);
-    if (!s.skipQ5) cols.push('q5_' + s.id);
-    cols.push('q6_' + s.id, 'q7_' + s.id, 'score_' + s.id, 'risk_' + s.id);
-  }
-  return cols;
+function trialRows(rec) {
+  return (rec.trials || []).map(t => ({ ...rec.meta, ...t }));
 }
-
-function recordToCsvRow(record) {
-  const state = record.state;
-  const computed = record.computed || computeScores(state);
-  const meta = state.meta || {};
-  const row = {
-    record_id: record.id || '',
-    saved_at: record.saved_at || '',
-    participant_id: meta.participant_id || '',
-    interviewer: meta.interviewer || '',
-    facility: meta.facility || '',
-    interview_date: meta.interview_date || '',
-    other_substance_name: state.other_name || '',
-    ever_count: computed.everCount,
-    recent_count: computed.recentCount,
-    max_score_all: computed.maxScoreAll,
-    max_score_excl_tobacco: computed.maxScoreExclTobacco,
-    max_substance_excl_tobacco: computed.maxSubstancesExclTobacco.join('; '),
-    prlt_screen_pass: computed.prltScreenPass ? 'PASS' : 'EXCLUDE',
-    highest_risk: computed.highestRisk,
-    q8_injection: computed.injection.status,
-    q8_pattern: computed.injection.pattern
-  };
-  for (let i = 0; i < SUBSTANCES.length; i++) {
-    const s = SUBSTANCES[i];
-    const ps = computed.perSubstance[s.id];
-    row['q1_' + s.id] = ps.eff.q1 === null ? '' : ps.eff.q1;
-    row['q2_' + s.id] = ps.eff.q2;
-    row['q3_' + s.id] = ps.eff.q3;
-    row['q4_' + s.id] = ps.eff.q4;
-    if (!s.skipQ5) row['q5_' + s.id] = ps.eff.q5;
-    row['q6_' + s.id] = ps.eff.q6;
-    row['q7_' + s.id] = ps.eff.q7;
-    row['score_' + s.id] = ps.score;
-    row['risk_' + s.id] = ps.risk.level;
-  }
-  return row;
-}
-
-function exportRecordsToCsv(records) {
-  const cols = getCsvColumns();
-  const lines = [cols.join(',')];
-  for (let i = 0; i < records.length; i++) {
-    const row = recordToCsvRow(records[i]);
-    lines.push(cols.map(c => escapeCsvCell(row[c])).join(','));
-  }
-  return '\uFEFF' + lines.join('\r\n');
+function summaryCols(list) {
+  const set = [...SUMMARY_COLS];
+  list.forEach(s => Object.keys(s).forEach(k => { if (!set.includes(k)) set.push(k); }));
+  return set;
 }
 // === CORE LOGIC END ===
 
 (() => {
-  'use strict';
+'use strict';
 
-  const STORAGE_KEY = 'assist_v31_records_v1';
-  const THEME_KEY = 'assist_v31_theme';
-  const $ = id => document.getElementById(id);
+const $ = id => document.getElementById(id);
+$('appver').textContent = CFG.APP_VERSION;
+$('stat-appver').textContent = CFG.APP_VERSION;
 
-  function todayISO() {
-    const d = new Date();
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${y}-${m}-${day}`;
-  }
+const LS_GAS_KEY = 'prlt:gas_config';
+const LS_ACTIVE_KEY = 'prlt:active_recovery';
+const IDB_NAME = 'prlt_research_db';
+const IDB_STORE = 'sessions';
 
-  function escHtml(s) {
-    return String(s === null || s === undefined ? '' : s)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
+let toastTimer = null;
+function showToast(msg) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.hidden = false;
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 2800);
+}
 
-  const STEP_META = [
-    { id: 'info', label: 'ข้อมูล' },
-    { id: 'q1', label: 'Q1' },
-    { id: 'q2', label: 'Q2' },
-    { id: 'q3', label: 'Q3' },
-    { id: 'q4', label: 'Q4' },
-    { id: 'q5', label: 'Q5' },
-    { id: 'q6', label: 'Q6' },
-    { id: 'q7', label: 'Q7' },
-    { id: 'q8', label: 'Q8' },
-    { id: 'result', label: 'สรุปผล' }
-  ];
+function escHtml(s) {
+  return String(s === null || s === undefined ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
 
-  // App state
-  let state = createEmptyState(todayISO());
-  let currentStep = 'info';
-  let visitedSteps = new Set(['info']);
-  let currentRecordId = null;
-  let stepError = '';
-  let showOnlyEverInResult = false;
-  let toastTimer = null;
+const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); return true; } catch { return false; } };
+const lsDel = k => { try { localStorage.removeItem(k); } catch {} };
 
-  // Theme handling
-  function applyTheme(theme) {
-    if (theme === 'dark' || theme === 'light') {
-      document.documentElement.setAttribute('data-theme', theme);
-      try { localStorage.setItem(THEME_KEY, theme); } catch {}
-    } else {
-      document.documentElement.removeAttribute('data-theme');
-    }
-    const isDark = document.documentElement.getAttribute('data-theme') === 'dark' ||
-      (!document.documentElement.getAttribute('data-theme') && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-    $('btn-theme').textContent = isDark ? 'โหมดสว่าง' : 'โหมดมืด';
-  }
-  try {
-    const savedTheme = localStorage.getItem(THEME_KEY);
-    if (savedTheme === 'dark' || savedTheme === 'light') applyTheme(savedTheme);
-    else applyTheme(null);
-  } catch { applyTheme(null); }
-
-  $('btn-theme').onclick = () => {
-    const cur = document.documentElement.getAttribute('data-theme');
-    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const currentlyDark = cur === 'dark' || (!cur && prefersDark);
-    applyTheme(currentlyDark ? 'light' : 'dark');
-  };
-
-  function showToast(msg) {
-    const el = $('toast');
-    el.textContent = msg;
-    el.hidden = false;
-    if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { el.hidden = true; }, 2600);
-  }
-
-  // Storage helpers
-  function loadRecords() {
+// ============================================================
+// IndexedDB Storage + Legacy Migration + Recovery
+// ============================================================
+let idbPromise = null;
+function openIdb() {
+  if (idbPromise) return idbPromise;
+  idbPromise = new Promise(resolve => {
+    if (!window.indexedDB) { resolve(null); return; }
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return [];
-      const arr = JSON.parse(raw);
-      return Array.isArray(arr) ? arr : [];
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = e => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(IDB_STORE)) {
+          db.createObjectStore(IDB_STORE, { keyPath: 'session_id' });
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
     } catch {
-      return [];
+      resolve(null);
     }
-  }
-
-  function saveRecords(list) {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-      updateRecordsBadge(list.length);
-      return true;
-    } catch {
-      showToast('ไม่สามารถบันทึกลง localStorage ได้');
-      return false;
-    }
-  }
-
-  function updateRecordsBadge(cnt) {
-    const count = typeof cnt === 'number' ? cnt : loadRecords().length;
-    $('records-count').textContent = String(count);
-  }
-
-  function saveCurrentRecord() {
-    const list = loadRecords();
-    const computed = computeScores(state);
-    const now = new Date().toISOString();
-    if (!currentRecordId) {
-      currentRecordId = 'ASSIST_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6).toUpperCase();
-    }
-    const cloneState = JSON.parse(JSON.stringify(state));
-    const rec = {
-      id: currentRecordId,
-      saved_at: now,
-      state: cloneState,
-      computed
-    };
-    const idx = list.findIndex(r => r.id === currentRecordId);
-    if (idx >= 0) list[idx] = rec;
-    else list.unshift(rec);
-    saveRecords(list);
-    return rec;
-  }
-
-  function downloadFile(filename, content, mime) {
-    const blob = new Blob([content], { type: mime });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(() => {
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }, 100);
-  }
-
-  // Tabs
-  function showTab(tab) {
-    const isAssess = tab === 'assess';
-    $('view-assess').hidden = !isAssess;
-    $('view-records').hidden = isAssess;
-    $('tab-assess').setAttribute('aria-selected', isAssess ? 'true' : 'false');
-    $('tab-records').setAttribute('aria-selected', isAssess ? 'false' : 'true');
-    if (!isAssess) renderRecordsView();
-  }
-  $('tab-assess').onclick = () => showTab('assess');
-  $('tab-records').onclick = () => showTab('records');
-
-  // Patient Response Cards Modal
-  let activeCardTab = 'sub';
-  function renderCardTab(tab) {
-    activeCardTab = tab;
-    $('ctab-sub').className = tab === 'sub' ? 'btn primary small' : 'btn small';
-    $('ctab-3m').className = tab === '3m' ? 'btn primary small' : 'btn small';
-    $('ctab-life').className = tab === 'life' ? 'btn primary small' : 'btn small';
-    $('ctab-sub').setAttribute('aria-selected', tab === 'sub' ? 'true' : 'false');
-    $('ctab-3m').setAttribute('aria-selected', tab === '3m' ? 'true' : 'false');
-    $('ctab-life').setAttribute('aria-selected', tab === 'life' ? 'true' : 'false');
-
-    const body = $('cards-body');
-    if (tab === 'sub') {
-      body.innerHTML = `
-        <h3>บัตรคำตอบเกี่ยวกับสารเสพติด (a–j)</h3>
-        <div style="display:grid;gap:8px">
-          ${SUBSTANCES.map(s => `
-            <div class="card-item">
-              <b>${s.id}. ${escHtml(s.name)}</b> <span style="color:var(--muted)">(${escHtml(s.examples)})</span>
-            </div>
-          `).join('')}
-        </div>`;
-    } else if (tab === '3m') {
-      body.innerHTML = `
-        <h3>บัตรคำตอบในช่วง 3 เดือน (คำถามข้อที่ 2 ถึง 5)</h3>
-        <div style="display:grid;gap:10px">
-          <div class="card-item"><b>ไม่เคย</b> : ไม่ได้ใช้เลยในช่วง 3 เดือนที่ผ่านมา</div>
-          <div class="card-item"><b>ครั้งสองครั้ง</b> : ใช้ 1-2 ครั้งในช่วง 3 เดือนที่ผ่านมา</div>
-          <div class="card-item"><b>ทุกเดือน</b> : ใช้เฉลี่ย 1-3 ครั้งต่อเดือน ในช่วง 3 เดือนที่ผ่านมา</div>
-          <div class="card-item"><b>ทุกสัปดาห์</b> : ใช้ 1-4 ครั้งต่อสัปดาห์ ในช่วง 3 เดือนที่ผ่านมา</div>
-          <div class="card-item"><b>ทุกวันหรือเกือบทุกวัน</b> : ใช้ 5-7 วันต่อสัปดาห์ ในช่วง 3 เดือนที่ผ่านมา</div>
-        </div>`;
-    } else {
-      body.innerHTML = `
-        <h3>บัตรคำตอบในช่วงชีวิต (คำถามข้อที่ 6 ถึง 8)</h3>
-        <div style="display:grid;gap:10px">
-          <div class="card-item"><b>ไม่เคยเกิดขึ้นเลยในชีวิต</b></div>
-          <div class="card-item"><b>เคย และเกิดขึ้นภายใน 3 เดือนที่ผ่านมา</b></div>
-          <div class="card-item"><b>เคย แต่เกิดขึ้นก่อนหน้า 3 เดือนนี้</b></div>
-        </div>`;
-    }
-  }
-
-  function openCardsModal(defaultTab) {
-    if (defaultTab) activeCardTab = defaultTab;
-    renderCardTab(activeCardTab);
-    $('cards-modal').hidden = false;
-    $('btn-close-cards').focus();
-  }
-  function closeCardsModal() {
-    $('cards-modal').hidden = true;
-  }
-  $('btn-open-cards').onclick = () => {
-    const tab = ['q2', 'q3', 'q4', 'q5'].includes(currentStep) ? '3m' : (['q6', 'q7', 'q8'].includes(currentStep) ? 'life' : 'sub');
-    openCardsModal(tab);
-  };
-  $('btn-close-cards').onclick = closeCardsModal;
-  $('btn-close-cards-foot').onclick = closeCardsModal;
-  $('cards-modal').onclick = e => { if (e.target === $('cards-modal')) closeCardsModal(); };
-  $('ctab-sub').onclick = () => renderCardTab('sub');
-  $('ctab-3m').onclick = () => renderCardTab('3m');
-  $('ctab-life').onclick = () => renderCardTab('life');
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && !$('cards-modal').hidden) closeCardsModal();
   });
+  return idbPromise;
+}
 
-  // Navigation & Validation
-  function getStepIndex(stepId, activeList) {
-    return activeList.indexOf(stepId);
+async function idbPut(rec) {
+  const clone = JSON.parse(JSON.stringify(rec));
+  const db = await openIdb();
+  if (!db) {
+    lsSet('prlt:' + clone.session_id, JSON.stringify(clone));
+    return false;
   }
-
-  function goToStep(stepId) {
-    const active = getActiveSteps(state);
-    if (!active.includes(stepId)) return;
-    currentStep = stepId;
-    visitedSteps.add(stepId);
-    stepError = '';
-    if (stepId === 'result') {
-      saveCurrentRecord();
+  return new Promise(resolve => {
+    try {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).put(clone);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => {
+        lsSet('prlt:' + clone.session_id, JSON.stringify(clone));
+        resolve(false);
+      };
+    } catch {
+      lsSet('prlt:' + clone.session_id, JSON.stringify(clone));
+      resolve(false);
     }
-    renderWizard();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
+  });
+}
 
-  function nextStep() {
-    const active = getActiveSteps(state);
-    if (!validateStep(currentStep)) {
-      renderWizard();
-      const errEl = document.querySelector('.q-item.unanswered') || $('step-err');
-      if (errEl && errEl.scrollIntoView) errEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      return;
-    }
-    const idx = getStepIndex(currentStep, active);
-    if (idx >= 0 && idx + 1 < active.length) {
-      goToStep(active[idx + 1]);
-    }
-  }
-
-  function prevStep() {
-    const active = getActiveSteps(state);
-    const idx = getStepIndex(currentStep, active);
-    if (idx > 0) {
-      goToStep(active[idx - 1]);
-    }
-  }
-
-  function getDisplayedSubstancesForStep(stepId) {
-    const { ever, recent, recentNonTobacco } = getEligibleSubstances(state);
-    if (stepId === 'q1') return SUBSTANCES;
-    if (stepId === 'q2' || stepId === 'q6' || stepId === 'q7') return SUBSTANCES.filter(s => ever.includes(s.id));
-    if (stepId === 'q3' || stepId === 'q4') return SUBSTANCES.filter(s => recent.includes(s.id));
-    if (stepId === 'q5') return SUBSTANCES.filter(s => recentNonTobacco.includes(s.id));
-    return [];
-  }
-
-  function validateStep(stepId) {
-    stepError = '';
-    if (stepId === 'info') return true;
-    if (stepId === 'q1') {
-      const missing = SUBSTANCES.filter(s => state.q1[s.id] !== 0 && state.q1[s.id] !== 1);
-      if (missing.length) {
-        stepError = `กรุณาตอบคำถามที่ 1 ให้ครบทุกข้อ (เหลืออีก ${missing.length} ข้อ)`;
-        return false;
-      }
-      if (state.q1.j === 1 && !String(state.other_name || '').trim()) {
-        stepError = 'กรุณาระบุชื่อสารเสพติดอื่น ๆ ในข้อ j.';
-        return false;
-      }
-      return true;
-    }
-    if (['q2', 'q3', 'q4', 'q5', 'q6', 'q7'].includes(stepId)) {
-      const list = getDisplayedSubstancesForStep(stepId);
-      const map = state[stepId];
-      const missing = list.filter(s => map[s.id] === null || map[s.id] === undefined);
-      if (missing.length) {
-        stepError = `กรุณาเลือกคำตอบให้ครบทุกสารในหน้านี้ (เหลืออีก ${missing.length} ข้อ)`;
-        return false;
-      }
-      return true;
-    }
-    if (stepId === 'q8') {
-      if (!state.q8) {
-        stepError = 'กรุณาเลือกคำตอบสำหรับคำถามที่ 8 (การใช้สารเสพติดโดยการฉีด)';
-        return false;
-      }
-      if (state.q8 === 'recent_3m' && !state.q8_pattern) {
-        stepError = 'กรุณาระบุรูปแบบความถี่ของการฉีดยาภายใน 3 เดือนที่ผ่านมา';
-        return false;
-      }
-      return true;
-    }
-    return true;
-  }
-
-  // Stepper rendering
-  function renderStepper() {
-    const active = getActiveSteps(state);
-    const curIdx = active.indexOf(currentStep);
-    const el = $('stepper');
-    el.innerHTML = '';
-    STEP_META.forEach(sm => {
-      const isSkipped = !active.includes(sm.id);
-      const isActive = sm.id === currentStep;
-      const stepIdx = active.indexOf(sm.id);
-      const isDone = !isSkipped && !isActive && (visitedSteps.has(sm.id) || (curIdx > stepIdx && stepIdx >= 0));
-      const canClick = !isSkipped && (visitedSteps.has(sm.id) || sm.id === 'info' || stepIdx <= curIdx);
-
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'step-chip' + (isActive ? ' active' : '') + (isDone ? ' done' : '') + (isSkipped ? ' skipped' : '');
-      btn.textContent = sm.label;
-      btn.disabled = !canClick;
-      if (!isSkipped && canClick) {
-        btn.onclick = () => {
-          if (stepIdx > curIdx && !validateStep(currentStep)) { renderWizard(); return; }
-          goToStep(sm.id);
-        };
-      }
-      el.appendChild(btn);
-    });
-  }
-
-  // Step Content Rendering
-  function renderWizard() {
-    renderStepper();
-    const box = $('step-container');
-    if (currentStep === 'info') renderInfoStep(box);
-    else if (currentStep === 'q1') renderQ1Step(box);
-    else if (['q2', 'q3', 'q4', 'q5', 'q6', 'q7'].includes(currentStep)) renderMatrixStep(box, currentStep);
-    else if (currentStep === 'q8') renderQ8Step(box);
-    else if (currentStep === 'result') renderResultStep(box);
-  }
-
-  function renderInfoStep(box) {
-    const m = state.meta;
-    box.innerHTML = `
-      <div class="q-header">
-        <h2>ข้อมูลเบื้องต้นและข้อแนะนำก่อนสัมภาษณ์</h2>
-        <p class="hint">กรอกข้อมูลเบื้องต้นของแบบคัดกรอง (สามารถเว้นว่างได้หากใช้ทดลองประเมิน) แนะนำให้ใช้รหัสผู้รับบริการแทนชื่อ-นามสกุลจริง</p>
-      </div>
-      <div class="grid">
-        <label class="f">เลขที่ประจำตัว / รหัสผู้รับบริการ
-          <input type="text" id="meta-pid" placeholder="เช่น HC001" autocomplete="off" value="${escHtml(m.participant_id)}">
-        </label>
-        <label class="f">วันที่สัมภาษณ์
-          <input type="date" id="meta-date" value="${escHtml(m.interview_date)}">
-        </label>
-        <label class="f">ชื่อผู้สัมภาษณ์
-          <input type="text" id="meta-interviewer" placeholder="ไม่บังคับ" value="${escHtml(m.interviewer)}">
-        </label>
-        <label class="f">ชื่อหน่วยบริการ / โครงการ
-          <input type="text" id="meta-facility" placeholder="ไม่บังคับ" value="${escHtml(m.facility)}">
-        </label>
-      </div>
-      <label class="check">
-        <input type="checkbox" id="meta-prlt" ${m.prlt_mode ? 'checked' : ''}>
-        <span>แสดงเกณฑ์คัดกรองงานวิจัย PRLT ในหน้าสรุปผล (CRF-01: คะแนนรายสารยกเว้นยาสูบ ≥ 4 ไม่ผ่านเกณฑ์)</span>
-      </label>
-      <div class="callout info">
-        <div class="row-between">
-          <strong>ข้อแนะนำ (กรุณาอ่านให้ผู้ป่วยฟัง)</strong>
-          <button type="button" class="btn small" id="btn-info-card">เปิดบัตรคำตอบ</button>
-        </div>
-        <ul>
-          <li>คำถามต่อไปนี้เกี่ยวกับประสบการณ์ของคุณในการใช้เครื่องดื่มแอลกอฮอล์ ผลิตภัณฑ์ยาสูบ และสารเสพติดชนิดอื่น ๆ ตลอดชีวิตของคุณและภายในสามเดือนที่ผ่านมา สารเสพติดเหล่านี้อาจจะใช้โดยการสูบ กลืน นัด สูดดม ฉีด หรือกินเป็นยาเม็ดก็ได้ (แสดงบัตรคำตอบ)</li>
-          <li>คุณอาจได้รับสารเสพติดเหล่านี้บางชนิดโดยแพทย์สั่งให้ (เช่น ยากล่อมประสาท ยาแก้ปวด) ในการสัมภาษณ์ครั้งนี้ เราจะไม่รวมถึงยาต่าง ๆ ที่คุณได้รับจากแพทย์ อย่างไรก็ตาม ถ้าคุณใช้ยาเหล่านี้ด้วยเหตุผลอื่นนอกเหนือจากที่แพทย์สั่ง หรือใช้บ่อยกว่าหรือปริมาณมากกว่าที่แพทย์สั่ง กรุณาแจ้งให้ผม/ดิฉันทราบด้วย</li>
-          <li>คำถามเหล่านี้จะรวมถึงการใช้สารเสพติดที่ผิดกฎหมายของคุณ โปรดมั่นใจว่า เราจะเก็บข้อมูลที่เกี่ยวกับการใช้สารเสพติดของคุณเป็นความลับที่สุด</li>
-        </ul>
-        <div class="hint"><strong>หมายเหตุ:</strong> ก่อนถามคำถาม ให้บัตรคำตอบ ASSIST แก่ผู้ป่วย</div>
-      </div>
-      <div class="row-between">
-        <span class="hint">กดปุ่มถัดไปเพื่อเริ่มคำถามข้อที่ 1</span>
-        <button type="button" class="btn primary" id="btn-info-next">เริ่มคำถามที่ 1 →</button>
-      </div>
-    `;
-    $('meta-pid').oninput = e => { state.meta.participant_id = e.target.value; };
-    $('meta-date').oninput = e => { state.meta.interview_date = e.target.value; };
-    $('meta-interviewer').oninput = e => { state.meta.interviewer = e.target.value; };
-    $('meta-facility').oninput = e => { state.meta.facility = e.target.value; };
-    $('meta-prlt').onchange = e => { state.meta.prlt_mode = e.target.checked; };
-    $('btn-info-card').onclick = () => openCardsModal('sub');
-    $('btn-info-next').onclick = nextStep;
-  }
-
-  function renderQ1Step(box) {
-    const allNo = SUBSTANCES.every(s => state.q1[s.id] === 0);
-    const hasError = Boolean(stepError);
-
-    box.innerHTML = `
-      <div class="q-header">
-        <div class="row-between">
-          <span class="pill neutral">คำถามที่ 1 / 8</span>
-          <div class="row">
-            <button type="button" class="btn small" id="btn-q1-all-no">เลือก "ไม่เคย" ทั้งหมด</button>
-            <button type="button" class="btn small" id="btn-q1-clear">ล้างคำตอบ</button>
-            <button type="button" class="btn soft small" id="btn-q1-card">ดูบัตรคำตอบ</button>
-          </div>
-        </div>
-        <div class="q-stem">ในชีวิตของคุณ คุณเคยใช้สารเสพติดต่อไปนี้หรือไม่ <span style="font-weight:400;color:var(--muted)">(การใช้นอกเหนือจากแพทย์สั่ง)</span></div>
-      </div>
-      <div class="q-list" id="q1-list"></div>
-      ${allNo ? `
-        <div class="callout warn">
-          <strong>ถามเพิ่มเติมหากทุกข้อตอบว่า ไม่เคย:</strong>
-          <div>“ไม่เคยเลยแม้กระทั่งตอนที่คุณยังเรียนหนังสืออยู่หรือ”</div>
-          <div class="hint">ถ้าตอบ “ไม่เคย” ทุกข้อ จบการสัมภาษณ์ · ถ้าตอบ “เคย” ข้อใดข้อหนึ่ง ถามคำถามที่ 2 ต่อสำหรับสารเสพติดแต่ละชนิดที่เคยใช้</div>
-        </div>
-      ` : ''}
-      <div id="step-err" class="err" role="alert" ${hasError ? '' : 'hidden'}>${escHtml(stepError)}</div>
-      <div class="row-between">
-        <button type="button" class="btn" id="btn-q1-prev">← ย้อนกลับ</button>
-        <button type="button" class="btn primary" id="btn-q1-next">${allNo ? 'ยืนยันไม่เคยใช้ทุกชนิด → สรุปผล' : 'ถัดไป (คำถามที่ 2) →'}</button>
-      </div>
-    `;
-
-    const listEl = $('q1-list');
-    SUBSTANCES.forEach(s => {
-      const val = state.q1[s.id];
-      const unanswered = hasError && val !== 0 && val !== 1;
-      const missingOther = hasError && s.isOther && val === 1 && !String(state.other_name || '').trim();
-      const item = document.createElement('div');
-      item.className = 'q-item' + ((unanswered || missingOther) ? ' unanswered' : '');
-      item.innerHTML = `
-        <div class="row-between">
-          <div class="q-sub">
-            <span class="sub-code">${s.id}.</span>
-            <span class="sub-name">${escHtml(s.name)}</span>
-            <span class="sub-ex">(${escHtml(s.examples)})</span>
-          </div>
-          <div class="opts">
-            <button type="button" class="opt-btn no" data-sub="${s.id}" data-val="0" aria-pressed="${val === 0 ? 'true' : 'false'}">ไม่เคย</button>
-            <button type="button" class="opt-btn yes" data-sub="${s.id}" data-val="1" aria-pressed="${val === 1 ? 'true' : 'false'}">เคย</button>
-          </div>
-        </div>
-        ${s.isOther && val === 1 ? `
-          <div class="other-wrap">
-            <label for="other-name-input" class="hint" style="font-weight:600">ระบุชื่อสาร:</label>
-            <input type="text" id="other-name-input" placeholder="เช่น กระท่อม, ยาแก้ไอ ฯลฯ" value="${escHtml(state.other_name)}">
-          </div>
-        ` : ''}
-      `;
-      item.querySelectorAll('.opt-btn').forEach(btn => {
-        btn.onclick = () => {
-          state.q1[s.id] = Number(btn.dataset.val);
-          stepError = '';
-          renderWizard();
-        };
+async function idbGetAll() {
+  const db = await openIdb();
+  if (!db) {
+    const out = [];
+    try {
+      Object.keys(localStorage).filter(k => k.startsWith('prlt:') && k !== LS_GAS_KEY && k !== LS_ACTIVE_KEY).forEach(k => {
+        try { const r = JSON.parse(lsGet(k)); if (r && r.session_id) out.push(r); } catch {}
       });
-      const otherInp = item.querySelector('#other-name-input');
-      if (otherInp) {
-        otherInp.oninput = e => { state.other_name = e.target.value; };
-      }
-      listEl.appendChild(item);
-    });
+    } catch {}
+    return out;
+  }
+  return new Promise(resolve => {
+    try {
+      const tx = db.transaction(IDB_STORE, 'readonly');
+      const req = tx.objectStore(IDB_STORE).getAll();
+      req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+      req.onerror = () => resolve([]);
+    } catch {
+      resolve([]);
+    }
+  });
+}
 
-    $('btn-q1-all-no').onclick = () => {
-      SUBSTANCES.forEach(s => { state.q1[s.id] = 0; });
-      stepError = '';
-      renderWizard();
+async function idbGet(sessionId) {
+  const db = await openIdb();
+  if (!db) {
+    try { return JSON.parse(lsGet('prlt:' + sessionId) || 'null'); } catch { return null; }
+  }
+  return new Promise(resolve => {
+    try {
+      const tx = db.transaction(IDB_STORE, 'readonly');
+      const req = tx.objectStore(IDB_STORE).get(sessionId);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => resolve(null);
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
+async function migrateAndRecover() {
+  // 1. Migrate legacy prlt:<session_id> localStorage records into IndexedDB
+  try {
+    const keys = Object.keys(localStorage).filter(k => k.startsWith('prlt:') && k !== LS_GAS_KEY && k !== LS_ACTIVE_KEY);
+    for (const k of keys) {
+      try {
+        const rec = JSON.parse(lsGet(k) || 'null');
+        if (rec && rec.session_id && rec.meta) {
+          if (!rec.sync) rec.sync = { status: 'local_only', synced_keys: [], last_synced_at: null, last_error: '' };
+          rec.meta.started_at = rec.meta.started_at || rec.started_at || '';
+          rec.meta.updated_at = rec.meta.updated_at || rec.updated_at || '';
+          rec.summary = summarize(rec.meta, rec.trials || [], rec.status || 'complete', rec.sync);
+          const ok = await idbPut(rec);
+          if (ok) lsDel(k);
+        }
+      } catch {}
+    }
+  } catch {}
+
+  // 2. Recover crash-interrupted active session if present
+  try {
+    const rawActive = lsGet(LS_ACTIVE_KEY);
+    if (rawActive) {
+      const rec = JSON.parse(rawActive);
+      if (rec && rec.session_id && rec.meta) {
+        if (rec.status === 'in_progress') rec.status = 'aborted';
+        rec.updated_at = rec.updated_at || new Date().toISOString();
+        rec.meta.updated_at = rec.updated_at;
+        rec.sync = rec.sync || { status: 'pending', synced_keys: [], last_synced_at: null, last_error: '' };
+        if (rec.sync.status !== 'synced') rec.sync.status = 'pending';
+        rec.summary = summarize(rec.meta, rec.trials || [], rec.status, rec.sync);
+        await idbPut(rec);
+        lsDel(LS_ACTIVE_KEY);
+        showToast(`กู้คืนข้อมูล session ที่ค้างไว้: ${rec.session_id}`);
+      } else {
+        lsDel(LS_ACTIVE_KEY);
+      }
+    }
+  } catch {}
+}
+
+// ============================================================
+// Google Apps Script Client & Sync Queue
+// ============================================================
+function loadGasConfig() {
+  try {
+    const raw = lsGet(LS_GAS_KEY);
+    if (!raw) return { url: '', token: '', autoSync: true };
+    const parsed = JSON.parse(raw);
+    return {
+      url: String(parsed.url || '').trim(),
+      token: String(parsed.token || '').trim(),
+      autoSync: parsed.autoSync !== false
     };
-    $('btn-q1-clear').onclick = () => {
-      SUBSTANCES.forEach(s => { state.q1[s.id] = null; });
-      stepError = '';
-      renderWizard();
-    };
-    $('btn-q1-card').onclick = () => openCardsModal('sub');
-    $('btn-q1-prev').onclick = prevStep;
-    $('btn-q1-next').onclick = nextStep;
+  } catch {
+    return { url: '', token: '', autoSync: true };
+  }
+}
+
+function saveGasConfig(cfg) {
+  lsSet(LS_GAS_KEY, JSON.stringify({
+    url: String(cfg.url || '').trim(),
+    token: String(cfg.token || '').trim(),
+    autoSync: cfg.autoSync !== false
+  }));
+}
+
+function isGasConfigured(cfg = loadGasConfig()) {
+  return Boolean(cfg.url && cfg.token);
+}
+
+async function gasPost(payload, { timeoutMs = 15000 } = {}) {
+  const cfg = loadGasConfig();
+  if (!isGasConfigured(cfg)) {
+    throw new Error('ยังไม่ได้ตั้งค่า Google Apps Script URL หรือ API Secret Token');
+  }
+  const ctrl = new AbortController();
+  const tid = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const res = await fetch(cfg.url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ ...payload, token: cfg.token }),
+      redirect: 'follow',
+      signal: ctrl.signal
+    });
+    const text = await res.text();
+    if (/^\s*</.test(text)) {
+      throw new Error('สคริปต์ตอบกลับเป็น HTML (โปรดตรวจสอบสิทธิ์ Deploy Web App ต้องตั้ง Who has access เป็น Anyone และใช้ URL ที่ลงท้ายด้วย /exec)');
+    }
+    let data;
+    try { data = JSON.parse(text); }
+    catch { throw new Error('ตอบกลับจากเซิร์ฟเวอร์ไม่ใช่ JSON: ' + text.slice(0, 120)); }
+    if (!data || data.ok === false) {
+      throw new Error(data?.message || data?.error || 'Google Apps Script ปฏิเสธคำขอ');
+    }
+    return data;
+  } catch (err) {
+    if (err && err.name === 'AbortError') {
+      throw new Error('เชื่อมต่อ Google Sheets หมดเวลา (timeout)');
+    }
+    throw err;
+  } finally {
+    clearTimeout(tid);
+  }
+}
+
+const syncInFlight = new Map();
+async function syncSession(rec, { timeoutMs = 12000, quiet = false } = {}) {
+  if (!rec || !rec.session_id) return { ok: false, reason: 'invalid' };
+  const cfg = loadGasConfig();
+  if (!isGasConfigured(cfg)) {
+    rec.sync = rec.sync || { status: 'local_only', synced_keys: [], last_synced_at: null, last_error: '' };
+    return { ok: false, reason: 'unconfigured' };
+  }
+  if (!navigator.onLine) {
+    rec.sync = rec.sync || { status: 'pending', synced_keys: [], last_synced_at: null, last_error: 'ออฟไลน์' };
+    if (rec.sync.status !== 'synced') rec.sync.status = 'pending';
+    await idbPut(rec);
+    return { ok: false, reason: 'offline' };
+  }
+  if (syncInFlight.has(rec.session_id)) {
+    return syncInFlight.get(rec.session_id);
   }
 
-  const MATRIX_QUESTIONS = {
-    q2: {
-      num: 2,
-      stem: 'ในช่วงสามเดือนที่ผ่านมา คุณใช้สาร........... บ่อยเพียงไร',
-      note: 'ถามเฉพาะสารที่ตอบ “เคย” ในคำถามที่ 1 · ถ้าตอบ “ไม่เคย” ใช้สารทุกตัวในคำถามที่ 2 จะข้ามไปคำถามที่ 6 อัตโนมัติ',
-      opts: Q2_OPTS,
-      cardTab: '3m'
-    },
-    q3: {
-      num: 3,
-      stem: 'ในช่วงสามเดือนที่ผ่านมา คุณเคยรู้สึกอยากที่จะใช้สาร... อย่างรุนแรง บ่อยเพียงไร',
-      note: 'ถามเฉพาะสารที่ใช้ในช่วง 3 เดือนที่ผ่านมา (Q2 > 0)',
-      opts: Q3_OPTS,
-      cardTab: '3m'
-    },
-    q4: {
-      num: 4,
-      stem: 'ในช่วงสามเดือนที่ผ่านมา การใช้สาร... ทำให้เกิดปัญหาสุขภาพ ครอบครัว สังคม กฎหมาย หรือการเงินกับคุณบ่อยเพียงไร',
-      note: 'ถามเฉพาะสารที่ใช้ในช่วง 3 เดือนที่ผ่านมา (Q2 > 0)',
-      opts: Q4_OPTS,
-      cardTab: '3m'
-    },
-    q5: {
-      num: 5,
-      stem: 'ในช่วงสามเดือนที่ผ่านมา คุณไม่สามารถทำกิจกรรมที่คุณควรจะทำได้ตามปกติเนื่องจากคุณใช้สาร... บ่อยเพียงไร',
-      note: 'ถามเฉพาะสารที่ใช้ในช่วง 3 เดือนที่ผ่านมา ยกเว้นผลิตภัณฑ์ยาสูบ (a.) ซึ่งไม่คิดคะแนนในข้อนี้',
-      opts: Q5_OPTS,
-      cardTab: '3m'
-    },
-    q6: {
-      num: 6,
-      stem: 'เพื่อนฝูง ญาติ หรือคนอื่นเคยแสดงความกังวล หรือตักเตือนคุณเกี่ยวกับการใช้สาร... ของคุณหรือไม่',
-      note: 'ถามสำหรับสารเสพติดทุกชนิดที่เคยใช้ (ตอบ “เคย” ในคำถามที่ 1)',
-      opts: Q67_OPTS,
-      cardTab: 'life'
-    },
-    q7: {
-      num: 7,
-      stem: 'คุณเคยพยายามหยุดหรือใช้สาร... ให้น้อยลงแต่ทำไม่สำเร็จ หรือไม่',
-      note: 'ถามสำหรับสารเสพติดทุกชนิดที่เคยใช้ (ตอบ “เคย” ในคำถามที่ 1)',
-      opts: Q67_OPTS,
-      cardTab: 'life'
+  const job = (async () => {
+    rec.sync = rec.sync || { status: 'pending', synced_keys: [], last_synced_at: null, last_error: '' };
+    const syncedSet = new Set(rec.sync.synced_keys || []);
+    const allTrials = rec.trials || [];
+    const unsynced = allTrials.filter(t => !syncedSet.has(`${t.phase}|${t.trial}`));
+    const sum = summarize(rec.meta, allTrials, rec.status, rec.sync);
+    rec.summary = sum;
+
+    try {
+      const res = await gasPost({
+        action: 'sync_session',
+        meta: rec.meta,
+        status: rec.status,
+        started_at: rec.started_at,
+        updated_at: rec.updated_at,
+        summary: sum,
+        trials: unsynced
+      }, { timeoutMs });
+
+      unsynced.forEach(t => syncedSet.add(`${t.phase}|${t.trial}`));
+      rec.sync.synced_keys = [...syncedSet];
+      rec.sync.last_synced_at = res.server_time || new Date().toISOString();
+      rec.sync.last_error = '';
+      rec.sync.status = rec.status === 'in_progress' ? 'partial' : 'synced';
+      rec.summary = summarize(rec.meta, allTrials, rec.status, rec.sync);
+      await idbPut(rec);
+      updateConnectionStatus();
+      return { ok: true, res };
+    } catch (err) {
+      rec.sync.last_error = String(err && err.message ? err.message : err);
+      rec.sync.status = navigator.onLine ? 'error' : 'pending';
+      await idbPut(rec);
+      updateConnectionStatus();
+      if (!quiet) console.warn('Sync failed:', rec.session_id, err);
+      return { ok: false, error: rec.sync.last_error };
+    } finally {
+      syncInFlight.delete(rec.session_id);
     }
+  })();
+
+  syncInFlight.set(rec.session_id, job);
+  return job;
+}
+
+let syncingBatch = false;
+async function syncAllPending({ silent = false } = {}) {
+  if (syncingBatch) return { synced: 0, failed: 0 };
+  const cfg = loadGasConfig();
+  if (!isGasConfigured(cfg) || !navigator.onLine) return { synced: 0, failed: 0 };
+  syncingBatch = true;
+  let synced = 0, failed = 0;
+  try {
+    const locals = await idbGetAll();
+    const pending = locals.filter(r => !r._remoteOnly && r.sync?.status !== 'synced');
+    for (const rec of pending) {
+      const res = await syncSession(rec, { timeoutMs: 15000, quiet: silent });
+      if (res.ok) synced++;
+      else failed++;
+    }
+    if (!silent && (synced || failed)) {
+      showToast(`ซิงค์สำเร็จ ${synced} รายการ` + (failed ? `, ไม่สำเร็จ ${failed} รายการ` : ''));
+    }
+  } finally {
+    syncingBatch = false;
+    await updateConnectionStatus();
+    if (!$('view-data').hidden) await refreshData();
+  }
+  return { synced, failed };
+}
+
+window.addEventListener('online', () => {
+  updateConnectionStatus();
+  const cfg = loadGasConfig();
+  if (isGasConfigured(cfg) && cfg.autoSync) {
+    syncAllPending({ silent: true });
+  }
+});
+window.addEventListener('offline', () => { updateConnectionStatus(); });
+
+// ============================================================
+// Connection & Storage Status Indicator
+// ============================================================
+let remoteSessionsCache = [];
+let allKnownSessions = [];
+
+function setStore(kind, text) {
+  const el = $('store-status');
+  el.className = 'status ' + kind;
+  el.innerHTML = '<i></i>';
+  el.appendChild(document.createTextNode(text));
+}
+
+async function updateConnectionStatus() {
+  const locals = await idbGetAll();
+  const pendingCount = locals.filter(r => r.sync?.status !== 'synced').length;
+  const badge = $('pending-badge');
+  badge.textContent = String(pendingCount);
+  badge.hidden = pendingCount === 0;
+
+  if ($('stat-local-count')) $('stat-local-count').textContent = String(locals.length);
+  if ($('stat-pending-count')) $('stat-pending-count').textContent = String(pendingCount);
+  if ($('stat-network')) $('stat-network').textContent = navigator.onLine ? 'Online' : 'Offline';
+
+  const cfg = loadGasConfig();
+  if (!isGasConfigured(cfg)) {
+    setStore('warn', 'ยังไม่ได้ตั้งค่า Google Sheets (เก็บในเครื่อง)');
+    $('setup-sync-hint').textContent = 'ข้อมูลจะเก็บในเครื่อง (IndexedDB) สามารถตั้งค่า Google Sheets ได้ที่แท็บ "ตั้งค่า Sheets"';
+  } else if (!navigator.onLine) {
+    setStore('warn', pendingCount ? `ออฟไลน์ · รอซิงค์ ${pendingCount} รายการ` : 'โหมดออฟไลน์ (เก็บในเครื่อง)');
+    $('setup-sync-hint').textContent = 'ขณะนี้ไม่มีอินเทอร์เน็ต โปรแกรมจะเก็บในเครื่องและซิงค์อัตโนมัติเมื่อออนไลน์';
+  } else if (pendingCount > 0) {
+    setStore('warn', `พร้อมเชื่อมต่อ Sheets · รอซิงค์ ${pendingCount} รายการ`);
+    $('setup-sync-hint').textContent = `เชื่อมต่อ Google Sheets พร้อมใช้งาน (มี ${pendingCount} session รอซิงค์)`;
+  } else {
+    setStore('ok', 'เชื่อมต่อ Google Sheets พร้อมใช้งาน');
+    $('setup-sync-hint').textContent = 'บันทึกอัตโนมัติลง IndexedDB และซิงค์เข้า Google Sheets';
+  }
+
+  // Merge local + remote for Participant Guard
+  const map = new Map();
+  remoteSessionsCache.forEach(s => { if (s && s.session_id) map.set(s.session_id, { ...s, _remoteOnly: true }); });
+  locals.forEach(r => { if (r && r.session_id) map.set(r.session_id, r); });
+  allKnownSessions = [...map.values()];
+  checkParticipantGuard();
+}
+
+// ============================================================
+// Schedule strip
+// ============================================================
+(function drawSchedule() {
+  const N = CFG.N_TRIALS, cuts = [0, ...CFG.REVERSALS, N];
+  const bar = $('sched-bar'), axis = $('sched-axis');
+  for (let i = 0; i < cuts.length - 1; i++) {
+    const d = document.createElement('div');
+    const len = cuts[i + 1] - cuts[i];
+    d.style.flex = String(len);
+    d.className = i % 2 ? 'b' : 'a';
+    d.textContent = len;
+    d.title = `Phase ${i + 1}: trial ${cuts[i] + 1}–${cuts[i + 1]}`;
+    bar.appendChild(d);
+  }
+  cuts.forEach(c => {
+    const s = document.createElement('span');
+    s.style.left = (c / N * 100) + '%';
+    s.textContent = c;
+    if (c === 0) s.style.transform = 'none';
+    if (c === N) s.style.transform = 'translateX(-100%)';
+    axis.appendChild(s);
+  });
+})();
+
+// ============================================================
+// Tabs
+// ============================================================
+function showTab(which) {
+  ['setup', 'data', 'settings'].forEach(t => {
+    $('tab-' + t).setAttribute('aria-selected', String(t === which));
+    $('view-' + t).hidden = t !== which;
+  });
+  if (which === 'data') refreshData();
+  if (which === 'settings') renderSettingsView();
+}
+$('tab-setup').onclick = () => showTab('setup');
+$('tab-data').onclick = () => showTab('data');
+$('tab-settings').onclick = () => showTab('settings');
+
+// ============================================================
+// Counterbalance & Duplicate Guard
+// ============================================================
+let guardWarnings = [];
+function getSessionField(rec, key) {
+  if (rec.meta && rec.meta[key] !== undefined) return rec.meta[key];
+  if (rec[key] !== undefined) return rec[key];
+  if (rec.summary && rec.summary[key] !== undefined) return rec.summary[key];
+  return '';
+}
+
+function checkParticipantGuard() {
+  const box = $('guard-box');
+  guardWarnings = [];
+  const pid = $('f-pid').value.trim().toUpperCase();
+  const sess = $('f-session').value;
+  const ver = $('f-version').value;
+  const grp = $('f-group').value;
+  const ageVal = $('f-age').value;
+  const isTest = $('f-test').checked;
+
+  if (!pid || !/^[A-Za-z0-9_-]{2,20}$/.test(pid)) {
+    box.hidden = true;
+    box.innerHTML = '';
+    return;
+  }
+
+  const matches = allKnownSessions.filter(r =>
+    String(getSessionField(r, 'participant_id')).toUpperCase() === pid &&
+    String(getSessionField(r, 'mode')) === 'research'
+  );
+
+  const infoLines = [];
+  let level = 'info';
+  let suggestedOpposite = null;
+
+  // Duplicate check for same session
+  const sameSessComplete = matches.filter(r =>
+    String(getSessionField(r, 'session')) === String(sess) &&
+    String(r.status || getSessionField(r, 'status')) === 'complete'
+  );
+  if (!isTest && sameSessComplete.length > 0) {
+    level = 'warn';
+    const msg = `พบข้อมูล complete ของรหัส ${pid} ใน Session ${sess} อยู่แล้ว (${sameSessComplete.length} รายการ) โปรดตรวจสอบว่าไม่ได้ทดสอบซ้ำ`;
+    guardWarnings.push(msg);
+    infoLines.push(`⚠️ ${msg}`);
+  }
+
+  // S2 vs S1 Counterbalance & 5-9 day window check
+  if (!isTest && String(sess) === '2') {
+    const s1List = matches
+      .filter(r => String(getSessionField(r, 'session')) === '1')
+      .sort((a, b) => String(b.updated_at || b.started_at || '').localeCompare(String(a.updated_at || a.started_at || '')));
+    if (s1List.length > 0) {
+      const s1 = s1List[0];
+      const s1Ver = String(getSessionField(s1, 'version'));
+      const s1DateStr = String(s1.started_at || s1.updated_at || getSessionField(s1, 'started_at') || '');
+      let daysNote = '';
+      if (s1DateStr) {
+        const d1 = new Date(s1DateStr);
+        if (!Number.isNaN(d1.getTime())) {
+          const days = Math.round((Date.now() - d1.getTime()) / 86400000);
+          daysNote = ` · ผ่านมาแล้ว ${days} วัน`;
+          if (days < 5 || days > 9) {
+            daysNote += ' (อยู่นอกช่วงเกณฑ์ 5–9 วันของ Protocol)';
+          }
+        }
+      }
+      infoLines.push(`พบข้อมูล S1 ของ ${pid}: ใช้ <b>V${escHtml(s1Ver)}</b> (${escHtml(s1DateStr.slice(0, 10) || 'ไม่ทราบวันที่')}${escHtml(daysNote)})`);
+      if (s1Ver && s1Ver === String(ver)) {
+        level = 'bad';
+        suggestedOpposite = s1Ver === '1' ? '2' : '1';
+        const w = `Counterbalance ผิด: ${pid} ทำ S1 ด้วย V${s1Ver} แล้ว S2 ควรใช้ V${suggestedOpposite} (ตรงข้ามกับ S1)`;
+        guardWarnings.push(w);
+        infoLines.push(`🚫 <b>${escHtml(w)}</b>`);
+      } else if (s1Ver) {
+        if (level === 'info') level = 'ok';
+        infoLines.push(`✓ ลำดับ Counterbalance ถูกต้อง (S1: V${escHtml(s1Ver)} → S2: V${escHtml(ver)})`);
+      }
+    } else {
+      infoLines.push(`ไม่พบข้อมูล S1 ของ ${pid} ในเครื่องหรือแคช (หากเก็บไว้ในเครื่องอื่น ลองกด "ดึงจาก Sheets" ในแท็บข้อมูลที่เก็บ)`);
+    }
+  }
+
+  // Protocol v2.2 HC age inclusion (18-55)
+  const ageNum = Number(ageVal);
+  if (!isTest && grp === 'HC' && ageVal !== '' && ageNum > 55) {
+    if (level !== 'bad') level = 'warn';
+    const w = `อายุ ${ageNum} ปี เกินเกณฑ์คัดเข้ากลุ่ม HC ของ Protocol v2.2 (18–55 ปี)`;
+    guardWarnings.push(w);
+    infoLines.push(`⚠️ ${escHtml(w)}`);
+  }
+
+  if (!infoLines.length) {
+    box.hidden = true;
+    box.innerHTML = '';
+    return;
+  }
+
+  box.hidden = false;
+  box.className = 'callout ' + level;
+  box.innerHTML = infoLines.map(l => `<div>${l}</div>`).join('') +
+    (suggestedOpposite ? `<div><button type="button" class="btn small" id="btn-fix-ver">เปลี่ยนเป็น V${suggestedOpposite} อัตโนมัติ</button></div>` : '');
+  const fixBtn = $('btn-fix-ver');
+  if (fixBtn) {
+    fixBtn.onclick = () => {
+      $('f-version').value = suggestedOpposite;
+      checkParticipantGuard();
+    };
+  }
+}
+
+['f-pid', 'f-session', 'f-version', 'f-group', 'f-age', 'f-test'].forEach(id => {
+  $(id).addEventListener('input', checkParticipantGuard);
+  $(id).addEventListener('change', checkParticipantGuard);
+});
+
+// ============================================================
+// Stage & Timing Helpers
+// ============================================================
+const stage = $('stage'), content = $('st-content');
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let pauseRequested = false, wakeLock = null, activeRec = null;
+
+function saveActiveRecoverySync(rec) {
+  if (!rec) return;
+  try {
+    lsSet(LS_ACTIVE_KEY, JSON.stringify(rec));
+  } catch {}
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (activeRec && document.visibilityState === 'hidden') {
+    activeRec.meta.visibility_lost = (activeRec.meta.visibility_lost || 0) + 1;
+    saveActiveRecoverySync(activeRec);
+  }
+});
+
+window.addEventListener('pagehide', () => {
+  if (!activeRec) return;
+  activeRec.status = 'aborted';
+  activeRec.updated_at = new Date().toISOString();
+  activeRec.meta.updated_at = activeRec.updated_at;
+  activeRec.summary = summarize(activeRec.meta, activeRec.trials || [], 'aborted', activeRec.sync);
+  saveActiveRecoverySync(activeRec);
+
+  const cfg = loadGasConfig();
+  if (isGasConfigured(cfg) && cfg.autoSync && navigator.sendBeacon) {
+    try {
+      const syncedSet = new Set(activeRec.sync?.synced_keys || []);
+      const unsynced = (activeRec.trials || []).filter(t => !syncedSet.has(`${t.phase}|${t.trial}`));
+      const payload = {
+        token: cfg.token,
+        action: 'sync_session',
+        meta: activeRec.meta,
+        status: 'aborted',
+        started_at: activeRec.started_at,
+        updated_at: activeRec.updated_at,
+        summary: activeRec.summary,
+        trials: unsynced
+      };
+      navigator.sendBeacon(cfg.url, new Blob([JSON.stringify(payload)], { type: 'text/plain;charset=utf-8' }));
+    } catch {}
+  }
+});
+
+function setContent(html) { content.innerHTML = html; }
+function clearFb() { $('st-fb').hidden = true; }
+
+function waitAdvance(btnId) {
+  return new Promise(res => {
+    const btn = btnId ? $(btnId) : null;
+    const done = () => {
+      window.removeEventListener('keydown', onKey);
+      if (btn) btn.removeEventListener('click', done);
+      res();
+    };
+    const onKey = e => { if (e.code === 'Space' && !e.repeat) { e.preventDefault(); done(); } };
+    window.addEventListener('keydown', onKey);
+    if (btn) btn.addEventListener('click', done);
+  });
+}
+
+async function showPage(html, btnLabel = 'ต่อไป') {
+  setContent(`<div class="st-text">${html}<button class="st-btn" id="st-next" type="button">${btnLabel}</button><div class="go">หรือกด Space</div></div>`);
+  stage.classList.remove('nocursor');
+  await wait(400);
+  await waitAdvance('st-next');
+}
+
+function stimHtml(set) {
+  return `<div class="stims">
+    <button class="stim" id="stim-left" type="button" aria-label="ซ้าย"><span class="shape ${set.shape}" style="background:${set.left}"></span></button>
+    <button class="stim" id="stim-right" type="button" aria-label="ขวา"><span class="shape ${set.shape}" style="background:${set.right}"></span></button>
+  </div>`;
+}
+
+// Accurate response collector using double-rAF onset & safe timestamp bounds
+function collectResponse(timeoutMs, onset) {
+  return new Promise(res => {
+    let done = false;
+    const L = $('stim-left'), R = $('stim-right');
+    const finish = v => {
+      if (done) return;
+      done = true;
+      clearTimeout(tid);
+      window.removeEventListener('keydown', onKey, true);
+      L.removeEventListener('pointerdown', onL);
+      R.removeEventListener('pointerdown', onR);
+      res(v);
+    };
+    const pickTs = (evTs, perfNow) =>
+      (Number.isFinite(evTs) && evTs >= onset && evTs <= perfNow + 5) ? evTs : perfNow;
+
+    const onKey = e => {
+      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+      const perfNow = performance.now();
+      if (e.code === 'KeyF') {
+        e.preventDefault();
+        finish({ side: 'left', t: pickTs(e.timeStamp, perfNow), device: 'key' });
+      } else if (e.code === 'KeyJ') {
+        e.preventDefault();
+        finish({ side: 'right', t: pickTs(e.timeStamp, perfNow), device: 'key' });
+      }
+    };
+    const pd = side => e => {
+      if (e.isPrimary === false) return;
+      e.preventDefault();
+      const perfNow = performance.now();
+      finish({ side, t: pickTs(e.timeStamp, perfNow), device: e.pointerType || 'pointer' });
+    };
+    const onL = pd('left'), onR = pd('right');
+    window.addEventListener('keydown', onKey, true);
+    L.addEventListener('pointerdown', onL);
+    R.addEventListener('pointerdown', onR);
+    const tid = setTimeout(() => finish(null), timeoutMs);
+  });
+}
+
+// Esc / triple-tap corner -> pause request
+window.addEventListener('keydown', e => {
+  if (!stage.hidden && e.key === 'Escape') {
+    pauseRequested = true;
+    $('pause-note').hidden = false;
+  }
+});
+let taps = [];
+$('corner').addEventListener('pointerdown', e => {
+  e.preventDefault();
+  const now = performance.now();
+  taps = taps.filter(t => now - t < 1500);
+  taps.push(now);
+  if (taps.length >= 3) {
+    taps = [];
+    pauseRequested = true;
+    $('pause-note').hidden = false;
+  }
+});
+
+function pauseDialog() {
+  return new Promise(res => {
+    const ov = document.createElement('div');
+    ov.className = 'overlay';
+    ov.innerHTML = `<div class="st-text"><div class="big">หยุดการทดสอบ</div><div>สำหรับผู้วิจัยเท่านั้น ข้อมูลที่ทำไปแล้วจะถูกบันทึกเป็นสถานะ aborted</div>
+      <div class="keys"><button class="st-btn" id="pd-cont" type="button">ทำต่อ</button><button class="st-btn" id="pd-stop" type="button">หยุดและบันทึก</button></div></div>`;
+    stage.appendChild(ov);
+    stage.classList.remove('nocursor');
+    $('pd-cont').onclick = () => { ov.remove(); res(false); };
+    $('pd-stop').onclick = () => { ov.remove(); res(true); };
+  });
+}
+
+// ============================================================
+// Task Execution
+// ============================================================
+async function runTask(meta) {
+  const rng = mulberry32(meta.seed);
+  const set = STIM_SETS[meta.version];
+  const N = meta.n_trials, REV = meta.reversals;
+  const startedAt = new Date().toISOString();
+  meta.started_at = startedAt;
+  meta.updated_at = startedAt;
+
+  const rec = {
+    session_id: meta.session_id,
+    meta,
+    status: 'in_progress',
+    trials: [],
+    summary: null,
+    started_at: startedAt,
+    updated_at: startedAt,
+    sync: { status: isGasConfigured() ? 'pending' : 'local_only', synced_keys: [], last_synced_at: null, last_error: '' }
   };
+  activeRec = rec;
+  saveActiveRecoverySync(rec);
 
-  function renderMatrixStep(box, stepId) {
-    const cfg = MATRIX_QUESTIONS[stepId];
-    const items = getDisplayedSubstancesForStep(stepId);
-    const hasError = Boolean(stepError);
-    const { recent, recentNonTobacco } = getEligibleSubstances(state);
+  stage.hidden = false;
+  try { await document.documentElement.requestFullscreen?.(); } catch {}
+  try { wakeLock = await navigator.wakeLock?.request('screen'); } catch {}
 
-    let skipBanner = '';
-    if (stepId === 'q6' && recent.length === 0) {
-      skipBanner = '<div class="callout info">ข้ามคำถามที่ 3–5 อัตโนมัติ เนื่องจากไม่เคยใช้สารใดเลยในช่วง 3 เดือนที่ผ่านมา (คำถามที่ 2 ตอบ “ไม่เคย” ทุกข้อ)</div>';
-    } else if (stepId === 'q6' && recent.length > 0 && recentNonTobacco.length === 0) {
-      skipBanner = '<div class="callout info">ข้ามคำถามที่ 5 อัตโนมัติ เนื่องจากในช่วง 3 เดือนที่ผ่านมาใช้เฉพาะผลิตภัณฑ์ยาสูบ</div>';
+  // Instructions (Thai — aligned with Document 7)
+  await showPage(`<div class="big">ยินดีต้อนรับ</div>
+    <div>ในงานนี้ คุณจะเห็นรูป 2 รูป อยู่ทางซ้ายและทางขวา<br>ให้เลือก 1 รูปในแต่ละรอบ</div>
+    <div class="keys"><span><kbd>F</kbd> เลือกรูปซ้าย</span><span><kbd>J</kbd> เลือกรูปขวา</span></div>
+    <div>หรือแตะที่รูปบนหน้าจอ</div>`);
+  await showPage(`<div>รูปหนึ่งจะให้แต้ม<b>บ่อยกว่า</b>อีกรูป แต่ไม่ใช่ทุกครั้ง<br>บางครั้งรูปที่ดีก็ไม่ได้แต้ม และรูปที่ไม่ดีก็ได้แต้มบ้าง</div>
+    <div>ระหว่างทำ รูปที่ให้แต้มบ่อยอาจ<b>เปลี่ยน</b>ไปโดยไม่บอกล่วงหน้า<br>พยายามหารูปที่ดีกว่าให้เจอ และเก็บแต้มให้ได้มากที่สุด</div>`);
+  await showPage(`<div>ได้แต้มครั้งละ <b>${CFG.POINTS_WIN} แต้ม</b><br>แต้มรวมจะแปลงเป็นค่าตอบแทนเพิ่ม ${CFG.POINTS_WIN} แต้ม = ${(CFG.POINTS_WIN * CFG.BAHT_PER_POINT).toFixed(2)} บาท (สูงสุด ${CFG.MAX_BONUS} บาท)</div>
+    <div>มีเวลาตอบรอบละ ${CFG.RESP_MS / 1000} วินาที</div>
+    <div>เริ่มจากการฝึก ${CFG.N_PRACTICE} รอบก่อน แต้มในรอบฝึกไม่นับ</div>`, 'เริ่มฝึก');
+
+  // Practice
+  const prac = await runBlock({ phase: 'practice', n: CFG.N_PRACTICE, reversals: [], set: STIM_SETS.P, rng, rec, startHigh: rng() < 0.5 ? 'left' : 'right' });
+  if (prac === 'abort') return finish(rec, 'aborted');
+
+  await showPage(`<div class="big">ฝึกเสร็จแล้ว</div>
+    <div>ต่อไปเป็นการทดสอบจริง ${N} รอบ ใช้เวลาประมาณ ${Math.round(N * 4.2 / 60)} นาที<br>รูปจะเปลี่ยนจากรอบฝึก</div>
+    <div>รูปที่ดีกว่าอาจเปลี่ยนได้หลายครั้ง ตั้งใจและตอบให้เร็วที่สุด</div>`, 'เริ่มการทดสอบ');
+
+  rec.meta.start_high = rng() < 0.5 ? 'left' : 'right';
+  const res = await runBlock({ phase: 'main', n: N, reversals: REV, set, rng, rec, startHigh: rec.meta.start_high });
+  return finish(rec, res === 'abort' ? 'aborted' : 'complete');
+}
+
+async function runBlock({ phase, n, reversals, set, rng, rec, startHigh }) {
+  let high = startHigh, total = 0, revNum = 0, sinceRev = 0;
+  const rows = [];
+  const breakAfter = phase === 'main' ? Math.floor(n / 2) : 0;
+  const cfg = loadGasConfig();
+
+  for (let trial = 1; trial <= n; trial++) {
+    if (breakAfter && trial === breakAfter + 1) {
+      const t0 = performance.now();
+      await showPage(`<div class="big">พักสักครู่</div><div>ท่านทำมาแล้ว ${breakAfter} รอบ เหลืออีก ${n - breakAfter} รอบ<br>พักได้ตามต้องการ</div>`, 'ทำต่อ');
+      rec.meta.break_sec = Math.round((performance.now() - t0) / 100) / 10;
     }
+    if (pauseRequested) {
+      pauseRequested = false; $('pause-note').hidden = true;
+      if (await pauseDialog()) return 'abort';
+    }
+    sinceRev++;
+    stage.classList.add('nocursor');
 
-    const active = getActiveSteps(state);
-    const nextIdx = active.indexOf(stepId) + 1;
-    const nextStepId = active[nextIdx];
-    const nextLabel = nextStepId ? STEP_META.find(s => s.id === nextStepId).label : 'ถัดไป';
+    // Fixation
+    clearFb();
+    setContent('<div class="fix" aria-hidden="true"></div>');
+    await wait(CFG.FIX_MS);
 
-    box.innerHTML = `
-      <div class="q-header">
-        <div class="row-between">
-          <span class="pill neutral">คำถามที่ ${cfg.num} / 8 · แสดง ${items.length} สารที่เข้าเกณฑ์</span>
-          <div class="row">
-            <button type="button" class="btn small" id="btn-m-all-no">เลือก "ไม่เคย" ทุกข้อในหน้านี้</button>
-            <button type="button" class="btn soft small" id="btn-m-card">ดูบัตรคำตอบ</button>
-          </div>
-        </div>
-        <div class="q-stem">${escHtml(cfg.stem)}</div>
-        <div class="hint">${escHtml(cfg.note)}</div>
-      </div>
-      ${skipBanner}
-      <div class="q-list" id="m-list"></div>
-      <div id="step-err" class="err" role="alert" ${hasError ? '' : 'hidden'}>${escHtml(stepError)}</div>
-      <div class="row-between">
-        <button type="button" class="btn" id="btn-m-prev">← ย้อนกลับ</button>
-        <button type="button" class="btn primary" id="btn-m-next">ถัดไป (${escHtml(nextLabel)}) →</button>
-      </div>
-    `;
-
-    const listEl = $('m-list');
-    items.forEach(s => {
-      const val = state[stepId][s.id];
-      const unanswered = hasError && (val === null || val === undefined);
-      const dispName = getSubstanceDisplayName(s, state.other_name);
-      const item = document.createElement('div');
-      item.className = 'q-item' + (unanswered ? ' unanswered' : '');
-      item.innerHTML = `
-        <div class="q-sub">
-          <span class="sub-code">${s.id}.</span>
-          <span class="sub-name">${escHtml(dispName)}</span>
-          <span class="sub-ex">(${escHtml(s.examples)})</span>
-        </div>
-        <div class="opts">
-          ${cfg.opts.map(o => `
-            <button type="button" class="opt-btn" data-sub="${s.id}" data-val="${o.v}" aria-pressed="${val === o.v ? 'true' : 'false'}">
-              <span>${escHtml(o.l)}</span><span class="pts">${o.v}</span>
-            </button>
-          `).join('')}
-        </div>
-      `;
-      item.querySelectorAll('.opt-btn').forEach(btn => {
-        btn.onclick = () => {
-          state[stepId][s.id] = Number(btn.dataset.val);
-          stepError = '';
-          renderWizard();
-        };
+    // Double-rAF stimulus draw & onset measurement
+    const onset = await new Promise(resolve => {
+      requestAnimationFrame(() => {
+        setContent(stimHtml(set));
+        stage.classList.remove('nocursor');
+        requestAnimationFrame(() => resolve(performance.now()));
       });
-      listEl.appendChild(item);
     });
 
-    $('btn-m-all-no').onclick = () => {
-      items.forEach(s => { state[stepId][s.id] = 0; });
-      stepError = '';
-      renderWizard();
+    const resp = await collectResponse(CFG.RESP_MS, onset);
+    const ts = new Date().toISOString();
+
+    const row = {
+      phase,
+      trial,
+      odd_even: trial % 2 ? 'odd' : 'even',
+      reversal_num: revNum,
+      trials_since_rev: sinceRev,
+      post_reversal_5: (revNum > 0 && sinceRev <= 5) ? 1 : 0,
+      high_side: high,
+      timestamp: ts
     };
-    $('btn-m-card').onclick = () => openCardsModal(cfg.cardTab);
-    $('btn-m-prev').onclick = prevStep;
-    $('btn-m-next').onclick = nextStep;
-  }
+    const fbMsg = $('fb-msg'), fbTot = $('fb-tot');
+    if (resp) {
+      const rtMs = Math.max(0, resp.t - onset);
+      const correct = resp.side === high ? 1 : 0;
+      const reward = rng() < (correct ? CFG.P_HIGH : 1 - CFG.P_HIGH) ? 1 : 0;
+      const pts = reward ? CFG.POINTS_WIN : CFG.POINTS_LOSS;
+      total += pts;
+      Object.assign(row, {
+        choice_side: resp.side,
+        choice_stim: resp.side === 'left' ? 'A' : 'B',
+        correct,
+        reward,
+        points: pts,
+        total_points: total,
+        rt_ms: Math.round(rtMs * 10) / 10,
+        rt_anticipatory: rtMs < CFG.ANTICIPATORY_MS ? 1 : 0,
+        response_device: resp.device
+      });
+      $('stim-' + resp.side).classList.add('chosen');
+      $('stim-' + (resp.side === 'left' ? 'right' : 'left')).classList.add('dim');
+      fbMsg.className = 'msg ' + (reward ? 'win' : 'lose');
+      fbMsg.textContent = reward ? `ได้ +${CFG.POINTS_WIN} แต้ม` : (CFG.POINTS_LOSS ? `${CFG.POINTS_LOSS} แต้ม` : 'ไม่ได้แต้ม');
+    } else {
+      Object.assign(row, {
+        choice_side: 'none',
+        choice_stim: '',
+        correct: '',
+        reward: '',
+        points: 0,
+        total_points: total,
+        rt_ms: '',
+        rt_anticipatory: '',
+        response_device: ''
+      });
+      $('stim-left').classList.add('dim');
+      $('stim-right').classList.add('dim');
+      fbMsg.className = 'msg slow';
+      fbMsg.textContent = 'ตอบช้าเกินไป';
+    }
+    fbTot.textContent = phase === 'main' ? `รวม ${total} แต้ม` : 'รอบฝึก';
 
-  function renderQ8Step(box) {
-    const hasError = Boolean(stepError);
-    const showPattern = state.q8 === 'recent_3m';
-    const selectedPatternObj = Q8_PATTERNS.find(p => p.v === state.q8_pattern);
+    const revNow = reversals.includes(trial);
+    row.reversal_triggered = revNow ? 1 : 0;
+    rows.push(row);
 
-    box.innerHTML = `
-      <div class="q-header">
-        <div class="row-between">
-          <span class="pill neutral">คำถามที่ 8 / 8</span>
-          <button type="button" class="btn soft small" id="btn-q8-card">ดูบัตรคำตอบ</button>
-        </div>
-        <div class="q-stem">คุณเคยใช้สารเสพติดใด ๆ โดยการฉีดหรือไม่ <span style="font-weight:400;color:var(--muted)">(การใช้นอกเหนือจากแพทย์สั่ง)</span></div>
-        <div class="hint">หมายเหตุ: คำถามที่ 8 ไม่นำไปบวกในคะแนนรายสาร แต่ใช้ประเมินความเสี่ยงและแนวทางการดูแลรักษาจากการใช้สารแบบฉีด</div>
-      </div>
-      <div class="q-item ${hasError && !state.q8 ? 'unanswered' : ''}">
-        <div class="opts" id="q8-opts">
-          ${Q8_OPTS.map(o => `
-            <button type="button" class="opt-btn" data-val="${o.v}" aria-pressed="${state.q8 === o.v ? 'true' : 'false'}">${escHtml(o.l)}</button>
-          `).join('')}
-        </div>
-      </div>
-      ${showPattern ? `
-        <div class="callout warn">
-          <strong>ข้อความสำคัญ:</strong> ควรถามผู้ป่วยที่เคยฉีดสารเสพติดในช่วงสามเดือนที่ผ่านมาเกี่ยวกับรูปแบบของการฉีดในช่วงเวลานี้ เพื่อประเมินระดับความเสี่ยงและระยะเวลาที่ดีที่สุดสำหรับการบำบัดรักษา
-        </div>
-        <div class="q-item ${hasError && !state.q8_pattern ? 'unanswered' : ''}">
-          <div style="font-weight:600">รูปแบบของการฉีดยา (ภายใน 3 เดือนที่ผ่านมา)</div>
-          <div class="opts" id="q8-pat-opts" style="flex-direction:column;align-items:stretch">
-            ${Q8_PATTERNS.map(p => `
-              <button type="button" class="opt-btn" style="justify-content:flex-start;text-align:left" data-pat="${p.v}" aria-pressed="${state.q8_pattern === p.v ? 'true' : 'false'}">${escHtml(p.l)}</button>
-            `).join('')}
-          </div>
-          ${selectedPatternObj ? `
-            <div class="callout ${selectedPatternObj.v === 'gt4' ? 'bad' : 'warn'}" style="margin-top:4px">
-              <strong>แนวทางการบำบัด:</strong> ${escHtml(selectedPatternObj.rec)}
-            </div>
-          ` : ''}
-        </div>
-      ` : ''}
-      <div id="step-err" class="err" role="alert" ${hasError ? '' : 'hidden'}>${escHtml(stepError)}</div>
-      <div class="row-between">
-        <button type="button" class="btn" id="btn-q8-prev">← ย้อนกลับ</button>
-        <button type="button" class="btn primary" id="btn-q8-next">คำนวณคะแนนและสรุปผล →</button>
-      </div>
-    `;
+    $('st-fb').hidden = false;
+    stage.classList.add('nocursor');
+    await wait(CFG.FB_MS);
+    clearFb();
+    setContent('');
+    if (revNow) { high = high === 'left' ? 'right' : 'left'; revNum++; sinceRev = 0; }
 
-    box.querySelectorAll('#q8-opts .opt-btn').forEach(btn => {
-      btn.onclick = () => {
-        state.q8 = btn.dataset.val;
-        if (state.q8 !== 'recent_3m') state.q8_pattern = null;
-        stepError = '';
-        renderWizard();
-      };
-    });
-    box.querySelectorAll('#q8-pat-opts .opt-btn').forEach(btn => {
-      btn.onclick = () => {
-        state.q8_pattern = btn.dataset.pat;
-        stepError = '';
-        renderWizard();
-      };
-    });
-    $('btn-q8-card').onclick = () => openCardsModal('life');
-    $('btn-q8-prev').onclick = prevStep;
-    $('btn-q8-next').onclick = nextStep;
-  }
+    rec.trials = rec.trials.filter(t => t.phase !== phase).concat(addIndices(rows.map(r => ({ ...r }))));
+    rec.updated_at = new Date().toISOString();
+    rec.meta.updated_at = rec.updated_at;
+    // Synchronous crash-safe local backup after every trial
+    saveActiveRecoverySync(rec);
 
-  function renderResultStep(box) {
-    const res = computeScores(state);
-    const meta = state.meta;
-    const pid = meta.participant_id ? meta.participant_id : 'ไม่ระบุรหัส';
-    const riskLabelMap = { low: 'ความเสี่ยงต่ำ', moderate: 'ความเสี่ยงปานกลาง', high: 'ความเสี่ยงสูง' };
-    const q8Label = Q8_OPTS.find(o => o.v === res.injection.status)?.l || 'ไม่เคย';
-    const maxSubText = res.maxSubstancesAll.length ? res.maxSubstancesAll.join(', ') : 'ไม่มีสารที่ได้คะแนน';
-    const maxNonTobText = res.maxSubstancesExclTobacco.length ? res.maxSubstancesExclTobacco.join(', ') : 'ไม่มี (0 คะแนน)';
-
-    const rowsToRender = showOnlyEverInResult
-      ? SUBSTANCES.filter(s => res.perSubstance[s.id].usedEver)
-      : SUBSTANCES;
-
-    box.innerHTML = `
-      <div class="print-only" style="border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px">
-        <div style="font-size:16pt;font-weight:700">บัตรรายงานผลแบบคัดกรอง ASSIST V3.1 (WHO ฉบับภาษาไทย)</div>
-        <div>รหัสผู้รับบริการ: <b>${escHtml(pid)}</b> · วันที่สัมภาษณ์: <b>${escHtml(meta.interview_date || '-')}</b> · ผู้สัมภาษณ์: <b>${escHtml(meta.interviewer || '-')}</b> · หน่วยบริการ: <b>${escHtml(meta.facility || '-')}</b></div>
-      </div>
-
-      <div class="row-between no-print">
-        <div>
-          <span class="pill ok" style="background:var(--accent-soft);color:var(--accent)">สรุปผลการประเมิน ASSIST V3.1</span>
-          <h2 style="margin-top:6px">รหัสผู้รับบริการ: ${escHtml(pid)} <span class="hint" style="font-weight:400">· วันที่ ${escHtml(meta.interview_date || '-')}</span></h2>
-        </div>
-        <div class="row">
-          <button type="button" class="btn small" id="btn-copy-summary">คัดลอกสรุปผล (CRF)</button>
-          <button type="button" class="btn small" id="btn-print-res">พิมพ์ / PDF</button>
-          <button type="button" class="btn small" id="btn-csv-res">ส่งออก CSV</button>
-        </div>
-      </div>
-
-      <div class="kpi-grid">
-        <div class="kpi">
-          <div class="kpi-lbl">สารเสพติดที่เคยใช้ / ใน 3 เดือน</div>
-          <div class="kpi-val">${res.everCount} <span style="font-size:14px;color:var(--muted)">/ ${res.recentCount} ชนิด</span></div>
-          <div class="kpi-sub">จากทั้งหมด 10 กลุ่มสาร</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-lbl">คะแนนสูงสุดรวมทุกสาร</div>
-          <div class="kpi-val">${res.maxScoreAll}</div>
-          <div class="kpi-sub">${escHtml(maxSubText)}</div>
-        </div>
-        ${meta.prlt_mode ? `
-          <div class="kpi ${res.prltScreenPass ? 'pass' : 'fail'}">
-            <div class="kpi-lbl">เกณฑ์คัดกรอง PRLT (CRF-01, ยกเว้นยาสูบ)</div>
-            <div class="kpi-val">${res.prltScreenPass ? 'ผ่านเกณฑ์' : 'ไม่ผ่านเกณฑ์'}</div>
-            <div class="kpi-sub">สูงสุดยกเว้นยาสูบ: <b>${res.maxScoreExclTobacco}</b> (${escHtml(maxNonTobText)}) · เกณฑ์คัดออก ≥ 4</div>
-          </div>
-        ` : ''}
-        <div class="kpi">
-          <div class="kpi-lbl">ระดับความเสี่ยงสูงสุด / การฉีด (Q8)</div>
-          <div class="kpi-val" style="font-size:17px"><span class="pill ${res.highestRisk}">${riskLabelMap[res.highestRisk]}</span></div>
-          <div class="kpi-sub">Q8: ${escHtml(q8Label)}</div>
-        </div>
-      </div>
-
-      ${res.injection.status !== 'never' ? `
-        <div class="callout ${res.injection.pattern === 'gt4' ? 'bad' : 'warn'}">
-          <strong>ข้อค้นพบจากการฉีดสารเสพติด (คำถามที่ 8): ${escHtml(q8Label)}</strong>
-          <div>${escHtml(res.injection.recommendation)}</div>
-        </div>
-      ` : ''}
-
-      <div class="row-between">
-        <h3>คะแนนความเกี่ยวข้องกับสารเสพติดเฉพาะชนิด (Specific Substance Involvement Score)</h3>
-        <label class="check no-print" style="font-size:13px">
-          <input type="checkbox" id="chk-only-ever" ${showOnlyEverInResult ? 'checked' : ''}>
-          <span>แสดงเฉพาะสารที่เคยใช้</span>
-        </label>
-      </div>
-
-      <div class="tbl">
-        <table>
-          <thead>
-            <tr>
-              <th>สารเสพติด</th>
-              <th class="num">Q1</th>
-              <th class="num">Q2</th>
-              <th class="num">Q3</th>
-              <th class="num">Q4</th>
-              <th class="num">Q5</th>
-              <th class="num">Q6</th>
-              <th class="num">Q7</th>
-              <th class="num">คะแนน</th>
-              <th>ระดับความเสี่ยง</th>
-              <th>แนวทางการดูแลช่วยเหลือ (WHO)</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${rowsToRender.length === 0 ? `
-              <tr><td colspan="11" class="empty">ไม่เคยใช้สารเสพติดชนิดใดเลยตลอดชีวิต</td></tr>
-            ` : rowsToRender.map(s => {
-              const ps = res.perSubstance[s.id];
-              const pct = Math.min(100, Math.round((ps.score / ps.maxPossible) * 100));
-              return `
-                <tr class="${ps.usedEver ? '' : 'muted-row'}">
-                  <td><b>${s.id}.</b> ${escHtml(ps.name)}</td>
-                  <td class="num">${ps.usedEver ? 'เคย' : 'ไม่เคย'}</td>
-                  <td class="num">${ps.eff.q2}</td>
-                  <td class="num">${ps.eff.q3}</td>
-                  <td class="num">${ps.eff.q4}</td>
-                  <td class="num">${ps.eff.q5 === null ? '–' : ps.eff.q5}</td>
-                  <td class="num">${ps.eff.q6}</td>
-                  <td class="num">${ps.eff.q7}</td>
-                  <td class="num">
-                    <div class="bar-wrap">
-                      <span style="min-width:22px;font-weight:700">${ps.score}</span>
-                      <div class="bar-track no-print"><div class="bar-fill ${ps.risk.level}" style="width:${pct}%"></div></div>
-                    </div>
-                  </td>
-                  <td><span class="pill ${ps.risk.level}">${escHtml(ps.risk.labelTh)}</span></td>
-                  <td>${escHtml(ps.risk.interventionTh)}</td>
-                </tr>
-              `;
-            }).join('')}
-          </tbody>
-        </table>
-      </div>
-
-      <div class="callout" style="font-size:13px">
-        <div><strong>เกณฑ์การคำนวณคะแนนและแปลผล (WHO ASSIST V3.1 ฉบับภาษาไทย):</strong></div>
-        <div>• คะแนนรายสาร = <code>Q2 + Q3 + Q4 + Q5 + Q6 + Q7</code> (ผลิตภัณฑ์ยาสูบ ไม่รวม Q5; ไม่นำ Q1 และ Q8 มาคิดคะแนน)</div>
-        <div>• เครื่องดื่มแอลกอฮอล์ (b): <code>0–10</code> ไม่ต้องให้การบำบัด, <code>11–26</code> ให้การบำบัดแบบสั้น, <code>27+</code> ให้การบำบัดที่เข้มข้นมากขึ้น</div>
-        <div>• สารเสพติดอื่น (a, c–j): <code>0–3</code> ไม่ต้องให้การบำบัด, <code>4–26</code> ให้การบำบัดแบบสั้น, <code>27+</code> ให้การบำบัดที่เข้มข้นมากขึ้น</div>
-        <div class="hint">หมายเหตุทางวิชาการ: น้ำหนักคะแนนข้อ 3 ใช้เกณฑ์มาตรฐาน WHO ASSIST V3.1 (<code>0, 3, 4, 5, 6</code>) เหมือนกันทุกสาร a–j (ปรับแก้จากความคลาดเคลื่อนทางการพิมพ์ในแถว i–j ของคู่มือฉบับ พ.ศ. 2554)</div>
-      </div>
-
-      <div class="row-between no-print">
-        <div class="row">
-          <button type="button" class="btn" id="btn-edit-answers">← แก้ไขคำตอบ</button>
-          <button type="button" class="btn" id="btn-open-cards-res">ดูบัตรคำตอบ</button>
-        </div>
-        <button type="button" class="btn primary" id="btn-new-assess">เริ่มประเมินรายใหม่</button>
-      </div>
-    `;
-
-    $('chk-only-ever').onchange = e => {
-      showOnlyEverInResult = e.target.checked;
-      renderWizard();
-    };
-    $('btn-print-res').onclick = () => window.print();
-    $('btn-csv-res').onclick = () => {
-      const rec = saveCurrentRecord();
-      const safePid = (meta.participant_id || 'ASSIST').replace(/[^A-Za-z0-9_-]/g, '_');
-      downloadFile(`ASSIST_${safePid}_${meta.interview_date || todayISO()}.csv`, exportRecordsToCsv([rec]), 'text/csv;charset=utf-8');
-    };
-    $('btn-copy-summary').onclick = () => {
-      const lines = [
-        `ASSIST V3.1 — รหัส: ${pid} (${meta.interview_date || '-'})`,
-        `สารที่เคยใช้: ${res.everCount} ชนิด | ใช้ใน 3 เดือน: ${res.recentCount} ชนิด`,
-        `คะแนนสูงสุด (รวมทุกสาร): ${res.maxScoreAll} (${maxSubText})`,
-        `คะแนนสูงสุด (ยกเว้นยาสูบ): ${res.maxScoreExclTobacco} (${maxNonTobText}) -> PRLT CRF-01: ${res.prltScreenPass ? 'ผ่าน (< 4)' : 'ไม่ผ่าน (≥ 4)'}`,
-        `Q8 การฉีดสาร: ${q8Label}`
-      ];
-      SUBSTANCES.forEach(s => {
-        const ps = res.perSubstance[s.id];
-        if (ps.usedEver || ps.score > 0) {
-          lines.push(`- ${s.id}. ${ps.name}: ${ps.score} คะแนน (${ps.risk.labelTh} — ${ps.risk.interventionTh})`);
+    // Non-blocking checkpoint to IndexedDB + Google Sheets every 20 main trials
+    if (phase === 'main' && trial % CFG.SAVE_EVERY === 0 && trial < n) {
+      rec.summary = summarize(rec.meta, rec.trials, rec.status, rec.sync);
+      idbPut(rec).then(() => {
+        if (isGasConfigured(cfg) && cfg.autoSync) {
+          syncSession(rec, { timeoutMs: 12000, quiet: true });
         }
       });
-      const text = lines.join('\n');
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast('คัดลอกข้อความสรุปผลแล้ว')).catch(() => showToast('คัดลอกไม่สำเร็จ'));
-      } else {
-        showToast('เบราว์เซอร์ไม่รองรับการคัดลอกอัตโนมัติ');
-      }
-    };
-    $('btn-edit-answers').onclick = () => goToStep('q1');
-    $('btn-open-cards-res').onclick = () => openCardsModal('sub');
-    $('btn-new-assess').onclick = () => {
-      state = createEmptyState(todayISO());
-      currentRecordId = null;
-      visitedSteps = new Set(['info']);
-      stepError = '';
-      goToStep('info');
-    };
+    }
+    await wait(CFG.ITI_MS);
   }
 
-  // Saved Records View
-  function renderRecordsView() {
-    const records = loadRecords();
-    updateRecordsBadge(records.length);
-    const q = ($('search-records').value || '').trim().toLowerCase();
-    const filtered = q ? records.filter(r => {
-      const m = r.state?.meta || {};
-      return [m.participant_id, m.interviewer, m.facility, m.interview_date].some(v => String(v || '').toLowerCase().includes(q));
-    }) : records;
-
-    $('records-summary-lbl').textContent = `แสดง ${filtered.length} จาก ${records.length} รายการ`;
-    const tbody = $('records-tbody');
-    tbody.innerHTML = '';
-    if (!filtered.length) {
-      tbody.innerHTML = `<tr><td colspan="8" class="empty">${records.length ? 'ไม่พบรายการที่ตรงกับคำค้นหา' : 'ยังไม่มีข้อมูลที่บันทึกไว้ ทำแบบประเมินจนถึงหน้าสรุปผลเพื่อบันทึกอัตโนมัติ'}</td></tr>`;
-      return;
-    }
-
-    const riskMap = { low: 'ความเสี่ยงต่ำ', moderate: 'ความเสี่ยงปานกลาง', high: 'ความเสี่ยงสูง' };
-    filtered.forEach(r => {
-      const m = r.state?.meta || {};
-      const c = r.computed || computeScores(r.state);
-      const q8Text = Q8_OPTS.find(o => o.v === c.injection.status)?.l || 'ไม่เคย';
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td><b>${escHtml(m.participant_id || 'ไม่ระบุรหัส')}</b>${m.interviewer ? `<div class="hint">${escHtml(m.interviewer)}</div>` : ''}</td>
-        <td>${escHtml(m.interview_date || '-')}</td>
-        <td class="num">${c.everCount}</td>
-        <td class="num"><b>${c.maxScoreExclTobacco}</b>${c.maxSubstancesExclTobacco.length ? `<div class="hint">${escHtml(c.maxSubstancesExclTobacco[0])}</div>` : ''}</td>
-        <td><span class="pill ${c.prltScreenPass ? 'low' : 'high'}">${c.prltScreenPass ? 'ผ่าน' : 'ไม่ผ่าน (≥ 4)'}</span></td>
-        <td><span class="pill ${c.highestRisk}">${riskMap[c.highestRisk]}</span></td>
-        <td>${escHtml(q8Text)}</td>
-        <td>
-          <div class="row" style="gap:6px">
-            <button type="button" class="btn small act-view">ดูผล</button>
-            <button type="button" class="btn small act-csv">CSV</button>
-            <button type="button" class="btn danger small act-del">ลบ</button>
-          </div>
-        </td>
-      `;
-      tr.querySelector('.act-view').onclick = () => {
-        state = JSON.parse(JSON.stringify(r.state));
-        currentRecordId = r.id;
-        visitedSteps = new Set(getActiveSteps(state));
-        showTab('assess');
-        goToStep('result');
-      };
-      tr.querySelector('.act-csv').onclick = () => {
-        const safePid = (m.participant_id || 'ASSIST').replace(/[^A-Za-z0-9_-]/g, '_');
-        downloadFile(`ASSIST_${safePid}_${m.interview_date || todayISO()}.csv`, exportRecordsToCsv([r]), 'text/csv;charset=utf-8');
-      };
-      tr.querySelector('.act-del').onclick = () => {
-        if (!confirm(`ลบข้อมูลของ "${m.participant_id || 'ไม่ระบุรหัส'}" (${m.interview_date || '-'}) ใช่หรือไม่?`)) return;
-        const next = loadRecords().filter(item => item.id !== r.id);
-        if (currentRecordId === r.id) currentRecordId = null;
-        saveRecords(next);
-        renderRecordsView();
-      };
-      tbody.appendChild(tr);
+  if (phase === 'practice') {
+    rec.updated_at = new Date().toISOString();
+    rec.meta.updated_at = rec.updated_at;
+    rec.summary = summarize(rec.meta, rec.trials, rec.status, rec.sync);
+    idbPut(rec).then(() => {
+      if (isGasConfigured(cfg) && cfg.autoSync) {
+        syncSession(rec, { timeoutMs: 12000, quiet: true });
+      }
     });
   }
+  return 'done';
+}
 
-  $('search-records').oninput = renderRecordsView;
-  $('btn-export-all-csv').onclick = () => {
-    const records = loadRecords();
-    if (!records.length) { showToast('ยังไม่มีข้อมูลสำหรับส่งออก'); return; }
-    downloadFile(`ASSIST_all_${todayISO()}.csv`, exportRecordsToCsv(records), 'text/csv;charset=utf-8');
-  };
-  $('btn-export-json').onclick = () => {
-    const records = loadRecords();
-    if (!records.length) { showToast('ยังไม่มีข้อมูลสำหรับสำรอง'); return; }
-    downloadFile(`ASSIST_backup_${todayISO()}.json`, JSON.stringify(records, null, 2), 'application/json;charset=utf-8');
-  };
-  $('btn-clear-all').onclick = () => {
-    const records = loadRecords();
-    if (!records.length) return;
-    if (!confirm(`ต้องการล้างข้อมูลที่บันทึกไว้ทั้งหมด (${records.length} รายการ) ใช่หรือไม่?`)) return;
-    currentRecordId = null;
-    saveRecords([]);
-    renderRecordsView();
-    showToast('ล้างข้อมูลทั้งหมดแล้ว');
-  };
+async function finish(rec, status) {
+  activeRec = null;
+  rec.status = status;
+  rec.updated_at = new Date().toISOString();
+  rec.meta.updated_at = rec.updated_at;
+  rec.sync = rec.sync || { status: isGasConfigured() ? 'pending' : 'local_only', synced_keys: [], last_synced_at: null, last_error: '' };
+  if (rec.sync.status !== 'synced' && isGasConfigured()) rec.sync.status = 'pending';
+  rec.summary = summarize(rec.meta, rec.trials, status, rec.sync);
 
-  // Init
-  updateRecordsBadge();
-  renderWizard();
+  $('pause-note').hidden = true;
+  setContent(`<div class="st-text"><div class="big">${status === 'complete' ? 'จบการทดสอบ ขอบคุณครับ/ค่ะ' : 'หยุดการทดสอบแล้ว'}</div><div id="fin-save">กำลังบันทึกข้อมูล…</div></div>`);
+  stage.classList.remove('nocursor');
+
+  await idbPut(rec);
+  lsDel(LS_ACTIVE_KEY);
+
+  let syncStatusLine = 'บันทึกไว้ในเครื่อง (IndexedDB) แล้ว ดาวน์โหลด CSV ได้ที่แท็บ "ข้อมูลที่เก็บ"';
+  const cfg = loadGasConfig();
+  if (isGasConfigured(cfg) && cfg.autoSync) {
+    const syncRes = await syncSession(rec, { timeoutMs: 8000, quiet: false });
+    if (syncRes.ok) {
+      syncStatusLine = 'บันทึกลง Google Sheets และในเครื่องเรียบร้อยแล้ว';
+    } else {
+      syncStatusLine = 'บันทึกในเครื่องเรียบร้อยแล้ว (รอซิงค์เข้า Google Sheets เมื่อออนไลน์)';
+    }
+  }
+
+  const s = rec.summary;
+  const fin = $('fin-save');
+  fin.innerHTML = '';
+  const lines = [
+    status === 'complete' ? `แต้มรวม ${s.total_points} แต้ม · ค่าตอบแทนเพิ่ม ${s.bonus_baht.toFixed(2)} บาท` : `ทำไปแล้ว ${s.n_trials} รอบ`,
+    syncStatusLine
+  ];
+  lines.forEach(t => { const d = document.createElement('div'); d.textContent = t; fin.appendChild(d); });
+
+  const btn = document.createElement('button');
+  btn.className = 'st-btn';
+  btn.type = 'button';
+  btn.textContent = 'กลับหน้าผู้วิจัย';
+  fin.parentElement.appendChild(btn);
+  await new Promise(r => btn.addEventListener('click', r, { once: true }));
+
+  try { if (document.fullscreenElement) await document.exitFullscreen(); } catch {}
+  try { await wakeLock?.release(); } catch {}
+  stage.hidden = true;
+  await updateConnectionStatus();
+  showTab('data');
+}
+
+// ============================================================
+// Start Button
+// ============================================================
+$('btn-start').onclick = async () => {
+  const pid = $('f-pid').value.trim().toUpperCase();
+  const err = $('setup-err');
+  if (!/^[A-Za-z0-9_-]{2,20}$/.test(pid)) {
+    err.textContent = 'Participant ID ต้องเป็นตัวอักษรอังกฤษ ตัวเลข _ หรือ - ยาว 2–20 ตัว';
+    $('f-pid').focus();
+    return;
+  }
+  const test = $('f-test').checked;
+  const age = Number($('f-age').value);
+  if (!test && !($('f-age').value !== '' && age >= 18 && age <= 99)) {
+    err.textContent = 'กรอกอายุ 18–99 ปี (บังคับในการเก็บข้อมูลวิจัย)';
+    $('f-age').focus();
+    return;
+  }
+  err.textContent = '';
+  $('f-pid').value = pid;
+  checkParticipantGuard();
+  if (guardWarnings.length > 0) {
+    const ok = confirm('พบคำเตือนก่อนเริ่มการทดสอบ:\n\n• ' + guardWarnings.join('\n• ') + '\n\nต้องการดำเนินการต่อหรือไม่?');
+    if (!ok) return;
+  }
+
+  const now = new Date();
+  const stamp = now.toISOString().replace(/[-:]/g, '').replace(/\..+/, '').replace('T', '_');
+  const session = $('f-session').value, version = $('f-version').value;
+  const meta = {
+    session_id: `PRLT_${pid}_S${session}_V${version}_${stamp}${test ? '_TEST' : ''}`,
+    participant_id: pid,
+    group: $('f-group').value,
+    session,
+    version,
+    age: $('f-age').value,
+    sex: $('f-sex').value,
+    handedness: $('f-hand').value,
+    mode: test ? 'test' : 'research',
+    n_trials: test ? CFG.TEST_N : CFG.N_TRIALS,
+    reversals: test ? CFG.TEST_REVERSALS : CFG.REVERSALS,
+    seed: (Math.random() * 2 ** 32) >>> 0,
+    app_version: CFG.APP_VERSION,
+    user_agent: navigator.userAgent.slice(0, 160),
+    screen: `${screen.width}x${screen.height}@${window.devicePixelRatio}`
+  };
+  pauseRequested = false;
+  try {
+    await runTask(meta);
+  } catch (e) {
+    console.error(e);
+    stage.hidden = true;
+    err.textContent = 'เกิดข้อผิดพลาดระหว่างทำ task: ' + (e && e.message || e);
+  }
+};
+
+// ============================================================
+// File Downloads & CRF-03 Modal
+// ============================================================
+function offerFile(filename, text, mime = 'text/csv;charset=utf-8') {
+  const prefix = mime.startsWith('text/csv') ? '\uFEFF' : '';
+  const url = URL.createObjectURL(new Blob([prefix + text], { type: mime }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+let currentCrfText = '';
+function openCrfModal(rec) {
+  const s = rec._remoteOnly ? (rec.summary || rec) : (rec.summary || summarize(rec.meta, rec.trials || [], rec.status, rec.sync));
+  const pid = s.participant_id || rec.meta?.participant_id || '-';
+  const sess = s.session || rec.meta?.session || '-';
+  const ver = s.version || rec.meta?.version || '-';
+  const bonus = Number(s.bonus_baht || 0);
+  const totalPay = 150 + bonus;
+  const pctAnt = s.pct_anticipatory === '' || s.pct_anticipatory === undefined ? '–' : (Number(s.pct_anticipatory) * 100).toFixed(1) + '%';
+  const fmt = (v, digits = 3) => (v === '' || v === null || v === undefined) ? '–' : Number(v).toFixed(digits);
+  const fmtInt = v => (v === '' || v === null || v === undefined) ? '–' : String(v);
+
+  $('crf-modal-sub').textContent = `${s.session_id} · ${pid} (S${sess}/V${ver})`;
+
+  const validPass = Number(s.valid_session) === 1;
+  const abovePass = Number(s.above_chance) === 1;
+
+  $('crf-modal-body').innerHTML = `
+    <div class="row">
+      <span class="pill ${escHtml(s.status || 'complete')}">สถานะ: ${escHtml(s.status || 'complete')}</span>
+      <span class="pill ${validPass ? 'ok' : 'bad'}">${validPass ? '✓ Valid Session (≥120 & p < .05)' : '✕ ไม่เข้าเกณฑ์ Valid Session'}</span>
+      <span class="pill ${abovePass ? 'ok' : 'warn'}">${abovePass ? 'Above chance (p = ' + fmt(s.binomial_p, 4) + ')' : 'ไม่สูงกว่า chance (p = ' + fmt(s.binomial_p, 4) + ')'}</span>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>ตัวชี้วัด CRF-03 ส่วนที่ 2</th><th>ค่าที่ได้</th><th>เกณฑ์ / หมายเหตุ</th></tr></thead>
+      <tbody>
+        <tr><td>Session ID</td><td style="font-family:var(--font-mono)">${escHtml(s.session_id)}</td><td>บันทึกใน CRF-03</td></tr>
+        <tr><td>สถานะ session</td><td><b>${escHtml(s.status || '-')}</b></td><td>complete / aborted</td></tr>
+        <tr><td>จำนวน trials / missed</td><td style="font-family:var(--font-mono)">${fmtInt(s.n_trials)} / 160 · missed ${fmtInt(s.n_missed)}</td><td>valid ≥ 120 (ได้ <b>${fmtInt(s.n_valid_trials)}</b> trials)</td></tr>
+        <tr><td>RT &lt; 150 ms (rt_anticipatory)</td><td style="font-family:var(--font-mono)">${pctAnt} (${fmtInt(s.n_anticipatory)} trials)</td><td>สังเกตการแตะล่วงหน้า</td></tr>
+        <tr><td>Accuracy</td><td style="font-family:var(--font-mono)">${fmt(s.accuracy, 3)}</td><td>binomial p = ${fmt(s.binomial_p, 4)}</td></tr>
+        <tr><td>Stay overall / Lose-stay / Win-stay</td><td style="font-family:var(--font-mono)">${fmt(s.stay_overall, 3)} / ${fmt(s.lose_stay, 3)} / ${fmt(s.win_stay, 3)}</td><td>Lose-shift = ${fmt(s.lose_shift, 3)}</td></tr>
+        <tr><td>Perseveration (opportunities)</td><td style="font-family:var(--font-mono)">${fmt(s.perseveration, 3)} (n = ${fmtInt(s.n_perseveration_trials)})</td><td>exploratory</td></tr>
+        <tr><td>RT median (วินาที)</td><td style="font-family:var(--font-mono)">${fmt(s.rt_median_sec, 3)} s (${fmt(s.rt_median_ms, 1)} ms)</td><td>mean = ${fmt(s.rt_mean_ms, 1)} ms</td></tr>
+        <tr><td>RT หลังชนะ / หลังแพ้ / ΔRT</td><td style="font-family:var(--font-mono)">${fmt(s.rt_after_win_ms, 1)} / ${fmt(s.rt_after_loss_ms, 1)} / ${fmt(s.delta_rt_ms, 1)} ms</td><td>ΔRT = RT win − RT loss</td></tr>
+        <tr><td>Reversal detection / Post-reversal acc</td><td style="font-family:var(--font-mono)">${fmt(s.reversal_detection_mean, 2)} trials / ${fmt(s.post_reversal_acc, 3)}</td><td>First switch ≤ 10 trials</td></tr>
+        <tr><td>พักหลังรอบ 80 / visibility_lost</td><td style="font-family:var(--font-mono)">${fmt(s.break_sec, 1)} s / ${fmtInt(s.visibility_lost)} ครั้ง</td><td>visibility_lost ควรเป็น 0 ครั้ง</td></tr>
+        <tr><td>แต้มรวม / เงินรางวัลตามแต้ม</td><td style="font-family:var(--font-mono)">${fmtInt(s.total_points)} แต้ม / <b>${bonus.toFixed(2)} บาท</b></td><td>รวมค่าตอบแทน 150 + ${bonus.toFixed(2)} = <b>${totalPay.toFixed(2)} บาท</b></td></tr>
+      </tbody>
+    </table></div>
+  `;
+
+  currentCrfText = [
+    `CRF-03 Summary — ${s.session_id}`,
+    `รหัส: ${pid} | Group: ${s.group} | S${sess}/V${ver} | สถานะ: ${s.status}`,
+    `Trials: ${s.n_trials} | Missed: ${s.n_missed} | Valid (≥150ms): ${s.n_valid_trials} (${validPass ? 'PASS' : 'FAIL'})`,
+    `RT < 150ms: ${pctAnt} (${s.n_anticipatory})`,
+    `Accuracy: ${fmt(s.accuracy, 3)} (binomial p=${fmt(s.binomial_p, 4)}, above_chance=${abovePass})`,
+    `Stay overall / Lose-stay / Win-stay: ${fmt(s.stay_overall, 3)} / ${fmt(s.lose_stay, 3)} / ${fmt(s.win_stay, 3)}`,
+    `Perseveration: ${fmt(s.perseveration, 3)} (n=${fmtInt(s.n_perseveration_trials)})`,
+    `RT median: ${fmt(s.rt_median_sec, 3)} s | RT win/loss/ΔRT: ${fmt(s.rt_after_win_ms, 1)}/${fmt(s.rt_after_loss_ms, 1)}/${fmt(s.delta_rt_ms, 1)} ms`,
+    `Break: ${fmt(s.break_sec, 1)} s | visibility_lost: ${fmtInt(s.visibility_lost)}`,
+    `Points: ${s.total_points} | เงินรางวัล: ${bonus.toFixed(2)} บาท (รวมค่าตอบแทน 150 บาท = ${totalPay.toFixed(2)} บาท)`
+  ].join('\n');
+
+  $('crf-modal').hidden = false;
+  $('btn-close-crf').focus();
+}
+
+function closeCrfModal() { $('crf-modal').hidden = true; }
+$('btn-close-crf').onclick = closeCrfModal;
+$('btn-close-crf-foot').onclick = closeCrfModal;
+$('crf-modal').onclick = e => { if (e.target === $('crf-modal')) closeCrfModal(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('crf-modal').hidden) closeCrfModal(); });
+$('btn-copy-crf').onclick = () => {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(currentCrfText)
+      .then(() => showToast('คัดลอกสรุป CRF-03 แล้ว'))
+      .catch(() => showToast('คัดลอกไม่สำเร็จ'));
+  } else {
+    showToast('เบราว์เซอร์ไม่รองรับการคัดลอกอัตโนมัติ');
+  }
+};
+
+// ============================================================
+// Data View
+// ============================================================
+let cache = [];
+
+function normalizeRemoteSession(s) {
+  return {
+    session_id: s.session_id,
+    status: s.status || 'complete',
+    started_at: s.started_at || '',
+    updated_at: s.updated_at || s.synced_at || '',
+    meta: {
+      session_id: s.session_id,
+      participant_id: s.participant_id || '',
+      group: s.group || '',
+      session: String(s.session || ''),
+      version: String(s.version || ''),
+      age: s.age || '',
+      sex: s.sex || '',
+      handedness: s.handedness || '',
+      mode: s.mode || 'research',
+      start_high: s.start_high || '',
+      seed: s.seed || '',
+      app_version: s.app_version || '',
+      screen: s.screen || '',
+      started_at: s.started_at || '',
+      updated_at: s.updated_at || ''
+    },
+    summary: s,
+    trials: null,
+    _remoteOnly: true,
+    sync: { status: 'synced', synced_keys: [], last_synced_at: s.synced_at || '', last_error: '' }
+  };
+}
+
+async function loadSessions() {
+  const locals = await idbGetAll();
+  const out = new Map();
+  remoteSessionsCache.forEach(s => {
+    if (s && s.session_id) out.set(s.session_id, normalizeRemoteSession(s));
+  });
+  locals.forEach(r => {
+    if (r && r.session_id) {
+      if (!r.sync) r.sync = { status: 'local_only', synced_keys: [], last_synced_at: null, last_error: '' };
+      out.set(r.session_id, r);
+    }
+  });
+  return [...out.values()].sort((a, b) => String(b.updated_at || '').localeCompare(String(a.updated_at || '')));
+}
+
+function renderSyncBadge(rec) {
+  if (rec._remoteOnly) return '<span class="pill synced">Sheets</span>';
+  const st = rec.sync?.status || 'local_only';
+  const labels = {
+    synced: 'ซิงค์แล้ว',
+    partial: 'บางส่วน',
+    pending: 'รอซิงค์',
+    error: 'ผิดพลาด',
+    local_only: 'ในเครื่อง'
+  };
+  const span = document.createElement('span');
+  span.className = 'pill ' + st;
+  span.textContent = labels[st] || st;
+  if (rec.sync?.last_error) span.title = rec.sync.last_error;
+  return span.outerHTML;
+}
+
+async function refreshData() {
+  $('data-msg').textContent = '';
+  cache = await loadSessions();
+  allKnownSessions = cache;
+  checkParticipantGuard();
+
+  const hideTest = $('chk-hide-test').checked;
+  const q = ($('search-sess').value || '').trim().toUpperCase();
+  const filtered = cache.filter(r => {
+    if (hideTest && r.meta.mode === 'test') return false;
+    if (q) {
+      const sid = String(r.session_id || '').toUpperCase();
+      const pid = String(r.meta.participant_id || '').toUpperCase();
+      if (!sid.includes(q) && !pid.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const body = $('sess-body');
+  body.innerHTML = '';
+  if (!filtered.length) {
+    body.innerHTML = `<tr><td colspan="10" class="empty">${cache.length ? 'ไม่พบรายการที่ตรงกับตัวกรอง' : 'ยังไม่มี session ที่บันทึกไว้ เริ่มจากแท็บ "เริ่มทดสอบ"'}</td></tr>`;
+    return;
+  }
+
+  filtered.forEach(r => {
+    const s = r._remoteOnly ? (r.summary || {}) : (r.summary || summarize(r.meta, r.trials || [], r.status, r.sync));
+    const tr = document.createElement('tr');
+    const cell = (t, cls) => {
+      const td = document.createElement('td');
+      if (cls) td.className = cls;
+      td.textContent = t;
+      tr.appendChild(td);
+      return td;
+    };
+
+    const sidTd = cell(r.session_id);
+    sidTd.style.fontFamily = 'var(--font-mono)';
+
+    const stTd = cell('');
+    const pill = document.createElement('span');
+    pill.className = 'pill ' + (r.status || 'complete');
+    pill.textContent = r.status || 'complete';
+    stTd.appendChild(pill);
+    if (r.meta.mode === 'test') {
+      const p2 = document.createElement('span');
+      p2.className = 'pill test';
+      p2.textContent = 'test';
+      p2.style.marginLeft = '4px';
+      stTd.appendChild(p2);
+    }
+
+    const syncTd = cell('');
+    syncTd.innerHTML = renderSyncBadge(r);
+
+    cell(r.meta.group || '-');
+    cell(`S${r.meta.session}/V${r.meta.version}`);
+    cell(`${s.n_valid_trials !== undefined && s.n_valid_trials !== '' ? s.n_valid_trials : '-'}/${s.n_trials !== undefined ? s.n_trials : '-'}`, 'num');
+    cell(s.accuracy === '' || s.accuracy === undefined ? '–' : Number(s.accuracy).toFixed(2), 'num');
+    cell(String(s.total_points !== undefined && s.total_points !== '' ? s.total_points : '–'), 'num');
+    cell((r.updated_at || '').replace('T', ' ').slice(0, 16));
+
+    const act = cell('');
+    const actRow = document.createElement('div');
+    actRow.className = 'row';
+    actRow.style.gap = '6px';
+
+    const bCrf = document.createElement('button');
+    bCrf.className = 'btn small soft';
+    bCrf.type = 'button';
+    bCrf.textContent = 'CRF-03';
+    bCrf.onclick = () => openCrfModal(r);
+
+    const b1 = document.createElement('button');
+    b1.className = 'btn small';
+    b1.type = 'button';
+    b1.textContent = 'Trials CSV';
+    b1.onclick = async () => {
+      if (r._remoteOnly && !r.trials) {
+        try {
+          $('data-msg').textContent = `กำลังดึง trials ของ ${r.session_id} จาก Google Sheets…`;
+          const res = await gasPost({ action: 'get_session_trials', session_id: r.session_id, mode: r.meta.mode });
+          r.trials = res.trials || [];
+          $('data-msg').textContent = `ดึง trials ของ ${r.session_id} สำเร็จ (${r.trials.length} แถว)`;
+        } catch (err) {
+          $('data-msg').textContent = 'ดึง trials จาก Google Sheets ไม่สำเร็จ: ' + (err.message || err);
+          return;
+        }
+      }
+      offerFile(r.session_id + '.csv', toCSV(trialRows(r), TRIAL_COLS));
+    };
+
+    const b2 = document.createElement('button');
+    b2.className = 'btn small';
+    b2.type = 'button';
+    b2.textContent = 'Summary';
+    b2.onclick = () => offerFile(r.session_id + '_behavioral_summary.csv', toCSV([s], summaryCols([s])));
+
+    actRow.append(bCrf, b1, b2);
+
+    if (!r._remoteOnly && r.sync?.status !== 'synced') {
+      const bSync = document.createElement('button');
+      bSync.className = 'btn small';
+      bSync.type = 'button';
+      bSync.textContent = 'ซิงค์';
+      bSync.onclick = async () => {
+        if (!isGasConfigured()) {
+          showToast('กรุณาตั้งค่า Google Sheets ก่อนซิงค์');
+          showTab('settings');
+          return;
+        }
+        bSync.disabled = true;
+        bSync.textContent = 'กำลังซิงค์…';
+        const res = await syncSession(r, { timeoutMs: 15000 });
+        if (res.ok) showToast(`ซิงค์ ${r.session_id} สำเร็จ`);
+        else $('data-msg').textContent = `ซิงค์ ${r.session_id} ไม่สำเร็จ: ${res.error || res.reason}`;
+        await refreshData();
+      };
+      actRow.appendChild(bSync);
+    }
+
+    act.appendChild(actRow);
+    body.appendChild(tr);
+  });
+}
+
+$('btn-refresh').onclick = async () => {
+  await updateConnectionStatus();
+  await refreshData();
+};
+$('chk-hide-test').onchange = refreshData;
+$('search-sess').oninput = refreshData;
+
+$('btn-sync-pending').onclick = async () => {
+  if (!isGasConfigured()) {
+    showToast('กรุณาตั้งค่า Google Sheets ในแท็บ "ตั้งค่า Sheets"');
+    showTab('settings');
+    return;
+  }
+  await syncAllPending({ silent: false });
+};
+
+$('btn-pull-sheets').onclick = async () => {
+  if (!isGasConfigured()) {
+    showToast('กรุณาตั้งค่า Google Sheets ก่อนดึงข้อมูล');
+    showTab('settings');
+    return;
+  }
+  $('data-msg').textContent = 'กำลังดึงรายชื่อ sessions จาก Google Sheets…';
+  try {
+    const res = await gasPost({ action: 'list_sessions', include_test: true }, { timeoutMs: 15000 });
+    remoteSessionsCache = Array.isArray(res.sessions) ? res.sessions : [];
+    $('data-msg').textContent = `ดึงข้อมูลจาก Google Sheets สำเร็จ (${remoteSessionsCache.length} sessions)`;
+    await updateConnectionStatus();
+    await refreshData();
+  } catch (err) {
+    $('data-msg').textContent = 'ดึงข้อมูลจาก Google Sheets ไม่สำเร็จ: ' + (err.message || err);
+  }
+};
+
+$('btn-all-trials').onclick = () => {
+  const real = cache.filter(r => r.meta.mode !== 'test' && Array.isArray(r.trials));
+  if (!real.length) {
+    $('data-msg').textContent = 'ยังไม่มี session ข้อมูลวิจัยในเครื่อง (ไม่รวมโหมดทดลองระบบ)';
+    return;
+  }
+  offerFile('PRLT_all_trials_' + new Date().toISOString().slice(0, 10) + '.csv', toCSV(real.flatMap(trialRows), TRIAL_COLS));
+};
+
+$('btn-all-summary').onclick = () => {
+  const real = cache.filter(r => r.meta.mode !== 'test');
+  if (!real.length) {
+    $('data-msg').textContent = 'ยังไม่มี session ข้อมูลวิจัย (ไม่รวมโหมดทดลองระบบ)';
+    return;
+  }
+  const list = real.map(r => r._remoteOnly ? r.summary : (r.summary || summarize(r.meta, r.trials || [], r.status, r.sync)));
+  offerFile('PRLT_all_summary_' + new Date().toISOString().slice(0, 10) + '.csv', toCSV(list, summaryCols(list)));
+};
+
+$('btn-export-json').onclick = async () => {
+  const locals = await idbGetAll();
+  if (!locals.length) { $('data-msg').textContent = 'ยังไม่มีข้อมูลในเครื่องสำหรับสำรอง'; return; }
+  offerFile('PRLT_backup_' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(locals, null, 2), 'application/json;charset=utf-8');
+};
+
+$('btn-import-json').onclick = () => $('file-import-json').click();
+$('file-import-json').onchange = async e => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  try {
+    const arr = JSON.parse(await file.text());
+    if (!Array.isArray(arr)) throw new Error('ไฟล์ต้องเป็น JSON array');
+    let imported = 0;
+    for (const r of arr) {
+      if (r && r.session_id && r.meta) {
+        if (!r.sync) r.sync = { status: isGasConfigured() ? 'pending' : 'local_only', synced_keys: [], last_synced_at: null, last_error: '' };
+        await idbPut(r);
+        imported++;
+      }
+    }
+    showToast(`นำเข้าข้อมูลสำเร็จ ${imported} sessions`);
+    await updateConnectionStatus();
+    await refreshData();
+  } catch (err) {
+    $('data-msg').textContent = 'นำเข้า JSON ไม่สำเร็จ: ' + (err.message || err);
+  }
+};
+
+// ============================================================
+// Settings View
+// ============================================================
+function renderSettingsView() {
+  const cfg = loadGasConfig();
+  $('cfg-gas-url').value = cfg.url;
+  $('cfg-gas-token').value = cfg.token;
+  $('cfg-gas-autosync').checked = cfg.autoSync;
+  updateConnectionStatus();
+}
+
+$('btn-toggle-token').onclick = () => {
+  const inp = $('cfg-gas-token');
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  $('btn-toggle-token').textContent = show ? 'ซ่อน' : 'แสดง';
+};
+
+$('btn-save-gas').onclick = async () => {
+  const url = $('cfg-gas-url').value.trim();
+  const token = $('cfg-gas-token').value.trim();
+  const autoSync = $('cfg-gas-autosync').checked;
+  const msgEl = $('gas-test-msg');
+
+  if (url && !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(url)) {
+    msgEl.hidden = false;
+    msgEl.className = 'callout warn';
+    msgEl.textContent = 'URL ควรขึ้นต้นด้วย https://script.google.com/macros/s/... และลงท้ายด้วย /exec (บันทึกค่าไว้ให้แล้ว แต่โปรดตรวจสอบ URL)';
+  } else {
+    msgEl.hidden = true;
+  }
+  saveGasConfig({ url, token, autoSync });
+  showToast('บันทึกการตั้งค่า Google Sheets แล้ว');
+  await updateConnectionStatus();
+};
+
+$('btn-ping-gas').onclick = async () => {
+  saveGasConfig({
+    url: $('cfg-gas-url').value.trim(),
+    token: $('cfg-gas-token').value.trim(),
+    autoSync: $('cfg-gas-autosync').checked
+  });
+  const msgEl = $('gas-test-msg');
+  msgEl.hidden = false;
+  msgEl.className = 'callout info';
+  msgEl.textContent = 'กำลังทดสอบการเชื่อมต่อ Google Apps Script…';
+  try {
+    const res = await gasPost({ action: 'ping' }, { timeoutMs: 12000 });
+    msgEl.className = 'callout ok';
+    msgEl.textContent = `✓ เชื่อมต่อสำเร็จ! Spreadsheet: "${res.spreadsheet_name}" · GAS v${res.version} · ชีตทั้งหมดพร้อมใช้งาน`;
+    await updateConnectionStatus();
+  } catch (err) {
+    msgEl.className = 'callout bad';
+    msgEl.textContent = '✕ เชื่อมต่อไม่สำเร็จ: ' + (err.message || err);
+  }
+};
+
+$('btn-clear-gas').onclick = async () => {
+  if (!confirm('ต้องการล้างการตั้งค่า Google Sheets URL และ Token ในเบราว์เซอร์นี้ใช่หรือไม่?')) return;
+  lsDel(LS_GAS_KEY);
+  $('gas-test-msg').hidden = true;
+  renderSettingsView();
+  showToast('ล้างการตั้งค่าแล้ว');
+};
+
+// ============================================================
+// Init
+// ============================================================
+(async function init() {
+  await migrateAndRecover();
+  await updateConnectionStatus();
+  await refreshData();
+  const cfg = loadGasConfig();
+  if (isGasConfigured(cfg) && cfg.autoSync && navigator.onLine) {
+    syncAllPending({ silent: true });
+  }
+})();
 })();
 </script>
 </body>
